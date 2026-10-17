@@ -25,7 +25,7 @@
     }
   },
   "staging": {
-    "status": "accepted",
+    "status": "verification_required",
     "required_checks": [
       "Staging runtime health",
       "Staging queue/DLQ readiness",
@@ -33,15 +33,16 @@
       "Staging Shopify subscription read",
       "Four-plan billing catalog contract"
     ],
-    "deployed_source_ref": "1f5e0723b1a844999db8f43ee4f368cad3574412",
+    "deployed_source_ref": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
     "deployment_record": {
       "workflow": "Cloudflare Staging Deploy",
-      "run_number": 24,
-      "run_id": 38262241511,
+      "run_number": 25,
+      "run_id": 39077028208,
       "branch": "development",
-      "source_ref": "1f5e0723b1a844999db8f43ee4f368cad3574412",
+      "control_head_sha": "640b628281b35af3b98996dfbc34572dbdf35d12",
+      "source_ref": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
       "worker_url": "https://vsn-stock-down-sort-staging.vertexsystemsnetwork.workers.dev",
-      "worker_version_id": "911b07ec-d044-4503-be3d-90f69f316043",
+      "worker_version_id": "087fdeb2-0895-4a42-8b8f-9804728737c7",
       "database_provider": "postgresql",
       "prisma_migrations": "passed",
       "queue": "vsn-stock-down-sort-staging-sort-jobs",
@@ -49,7 +50,7 @@
       "runtime_health": "passed",
       "queue_readiness": "passed",
       "billing_contract": "four_plans_10_day_trials",
-      "shopify_acceptance": "pending_staging_runtime_acceptance"
+      "shopify_acceptance": "pending_signed_runtime_workflow"
     },
     "previous_acceptance": {
       "status": "accepted",
