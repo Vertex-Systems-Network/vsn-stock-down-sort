@@ -25,7 +25,7 @@
     }
   },
   "staging": {
-    "status": "accepted",
+    "status": "verification_required",
     "required_checks": [
       "Staging runtime health",
       "Staging queue/DLQ readiness",
@@ -33,15 +33,16 @@
       "Staging Shopify subscription read",
       "Four-plan billing catalog contract"
     ],
-    "deployed_source_ref": "1f5e0723b1a844999db8f43ee4f368cad3574412",
+    "deployed_source_ref": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
     "deployment_record": {
       "workflow": "Cloudflare Staging Deploy",
-      "run_number": 24,
-      "run_id": 38262241511,
+      "run_number": 25,
+      "run_id": 39077028208,
       "branch": "development",
-      "source_ref": "1f5e0723b1a844999db8f43ee4f368cad3574412",
+      "control_head_sha": "640b628281b35af3b98996dfbc34572dbdf35d12",
+      "source_ref": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
       "worker_url": "https://vsn-stock-down-sort-staging.vertexsystemsnetwork.workers.dev",
-      "worker_version_id": "911b07ec-d044-4503-be3d-90f69f316043",
+      "worker_version_id": "087fdeb2-0895-4a42-8b8f-9804728737c7",
       "database_provider": "postgresql",
       "prisma_migrations": "passed",
       "queue": "vsn-stock-down-sort-staging-sort-jobs",
@@ -306,64 +307,7 @@
         "accepted_on_branch": "development"
       }
     },
-    "note": "Exact source passed Worker deploy, Shopify Staging version release, and signed runtime acceptance after release. Controlled merchant deletion-during-Sort-now race remains pending. No main/Live promotion claimed.",
-    "shopify_release_record": {
-      "workflow": "Shopify Staging Release",
-      "run_number": 18,
-      "run_id": 38284082761,
-      "branch": "development",
-      "control_head_sha": "978f9ddf2718347a6762645b59882f6e271b86ad",
-      "source_ref": "1f5e0723b1a844999db8f43ee4f368cad3574412",
-      "version": "stock-down-sort-staging-1f5e0723b1a8-17",
-      "status": "released",
-      "local_and_live_configs_untouched": true,
-      "version_run_id": 38283838318
-    },
-    "runtime_acceptance_record": {
-      "workflow": "Staging Runtime Acceptance",
-      "run_number": 22,
-      "run_id": 38283610600,
-      "run_attempt": 2,
-      "branch": "development",
-      "control_head_sha": "978f9ddf2718347a6762645b59882f6e271b86ad",
-      "source_ref": "1f5e0723b1a844999db8f43ee4f368cad3574412",
-      "shop": "staging-oath3rth.myshopify.com",
-      "status": "passed",
-      "checks": {
-        "runtime_health": "passed",
-        "queue_readiness": "passed",
-        "four_plan_billing_contract": "passed",
-        "signed_shopify_session": "passed",
-        "admin_graphql_read": "passed",
-        "subscription_read": "passed"
-      },
-      "stored_session_count": 2,
-      "active_subscription_count": 1,
-      "verified_plan": "unlimited",
-      "merchant_ui": {
-        "sort_now_race_retest": "pending",
-        "note": "Signed runtime workflow does not force deletion during Sort now."
-      }
-    },
-    "accepted_source_ref": "1f5e0723b1a844999db8f43ee4f368cad3574412",
-    "accepted_control_head_sha": "978f9ddf2718347a6762645b59882f6e271b86ad",
-    "accepted_on_branch": "development",
-    "evidence_record": {
-      "source_ref": "1f5e0723b1a844999db8f43ee4f368cad3574412",
-      "branch": "development",
-      "workflow_run_id": 38283610600,
-      "run_id": 38283610600,
-      "run_attempt": 2,
-      "shop": "staging-oath3rth.myshopify.com",
-      "workflow": "Staging Runtime Acceptance",
-      "offline_shopify_session": "passed",
-      "admin_graphql": "passed",
-      "subscription_read": "passed",
-      "stored_session_count": 2,
-      "active_subscription_count": 1,
-      "verified_plan": "unlimited",
-      "note": "Signed acceptance rerun after Shopify Staging version release; controlled merchant deletion race remains pending."
-    }
+    "note": "Exact source 0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8 passed Worker deploy run 39077028208. Shopify Staging version/release and signed runtime acceptance remain pending. Live untouched."
   },
   "live": {
     "status": "accepted",
