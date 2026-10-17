@@ -228,3 +228,31 @@ test("Sort now handles a missing collection-setting row without Prisma update fa
   assert.match(persistence, /\.catch\(\(\) => \(\{ count: 0 \}\)\)/);
   assert.match(persistence, /if \(exists\) \{[\s\S]*?await createActivity\(tx\)/);
 });
+
+test("Issue #197 has a signed Staging-only controlled deletion-race acceptance", () => {
+  const sorter = read("app/services/collection-sorter.server.ts");
+  const route = read("app/routes/internal.staging-deletion-race.tsx");
+  const workflow = read(
+    ".github/workflows/staging-deletion-race-acceptance.yml",
+  );
+
+  assert.match(sorter, /sortCollectionForDeletionRaceAcceptance/);
+  assert.match(sorter, /process\.env\.APP_ENV !== "staging"/);
+  assert.match(sorter, /afterSettingRead\?\.\(settingId\)/);
+  assert.match(sorter, /collectionSetting\.deleteMany/);
+
+  assert.match(route, /request\.method !== "POST"/);
+  assert.match(route, /RUN_CONTROLLED_DELETION_RACE/);
+  assert.match(route, /verifySignature/);
+  assert.match(route, /settingAbsentBeforeFixtureRestore/);
+  assert.match(route, /sortActivityDelta/);
+  assert.match(route, /collectionSetting\.create\(\{ data: fixture \}\)/);
+  assert.doesNotMatch(route, /purgeShopData/);
+
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.match(workflow, /environment: cloudflare-staging/);
+  assert.match(workflow, /staging-deletion-race/);
+  assert.match(workflow, /expectedErrorObserved/);
+  assert.match(workflow, /settingAbsentBeforeFixtureRestore/);
+  assert.match(workflow, /sortActivityDelta/);
+});

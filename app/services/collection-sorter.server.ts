@@ -920,6 +920,7 @@ async function sortCollectionWithEntitlements(
   shop: string,
   collectionId: string,
   entitledOptionIds: readonly string[],
+  afterSettingRead?: (settingId: string) => Promise<void>,
 ) {
   let settingId: string | undefined;
   try {
@@ -942,6 +943,7 @@ async function sortCollectionWithEntitlements(
       throw new Error("Collection sorting settings were not found. Refresh the page and enable this collection before sorting.");
     }
     settingId = setting.id;
+    await afterSettingRead?.(settingId);
 
     const rules = effectiveCollectionRules(setting, entitledOptionIds);
     const products = await listCollectionProducts(admin, collectionId);
@@ -1113,6 +1115,42 @@ export async function sortCollection(
     shop,
     collectionId,
     entitlements,
+  );
+}
+
+/**
+ * Runs the real Shopify sort path while removing its original settings row
+ * immediately after it is read. This is deliberately available only on the
+ * isolated Staging runtime and exists to certify the privacy-purge race fixed
+ * by Issue #197. The caller is responsible for restoring its captured fixture.
+ */
+export async function sortCollectionForDeletionRaceAcceptance(
+  admin: AdminClient,
+  shop: string,
+  collectionId: string,
+  entitledOptionIds: readonly string[],
+) {
+  if (process.env.APP_ENV !== "staging") {
+    throw new Error("The deletion-race acceptance probe is Staging-only.");
+  }
+
+  return sortCollectionWithEntitlements(
+    admin,
+    shop,
+    collectionId,
+    entitledOptionIds,
+    async (settingId) => {
+      const removed = await withPrismaClient((db) =>
+        db.collectionSetting.deleteMany({
+          where: { id: settingId, shop, collectionId },
+        }),
+      );
+      if (removed.count !== 1) {
+        throw new Error(
+          "Controlled deletion-race probe could not remove the original collection settings.",
+        );
+      }
+    },
   );
 }
 
