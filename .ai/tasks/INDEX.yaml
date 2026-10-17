@@ -1,10 +1,10 @@
 schema_version: 1
 compatibility_mirror: true
 canonical_plan: config/ai/execution-plan.json
-active_issue: 197
+active_issue: null
 project: VSN Stock Down Sort
 active_work_unit: ISSUE-197-WU-06
-status: in_progress
+status: complete
 note: >
-  Staging accepted for development source 1f5e0723b1a844999db8f43ee4f368cad3574412; Live runs earlier release 2cf6adef43ebe3b1292fa0af1c3d5b692c73efff.
-  WU-06 tracks the controlled deletion-during-Sort-now merchant test on Staging.
+  ISSUE-197-WU-06 completed on exact Staging source 0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8 with controlled-race run 39079137505.
+  Live remained untouched.
