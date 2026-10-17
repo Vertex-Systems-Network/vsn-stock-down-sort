@@ -86,10 +86,10 @@
     },
     "latest_development_validation": {
       "workflow": "App Validation",
-      "run_id": 38241010236,
+      "run_id": 39076105071,
       "status": "completed",
       "conclusion": "success",
-      "validated_head_sha": "1f5e0723b1a844999db8f43ee4f368cad3574412",
+      "validated_head_sha": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
       "cloud_dev_runtime": "passed"
     },
     "issue_197_race_regression": {
@@ -195,16 +195,16 @@
     },
     "cloud_dev": {
       "status": "accepted",
-      "accepted_source_ref": "1f5e0723b1a844999db8f43ee4f368cad3574412",
-      "accepted_at": "2026-10-12T11:12:29Z",
+      "accepted_source_ref": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
+      "accepted_at": "2026-10-17T22:44:49Z",
       "evidence_record": {
         "verification_mode": "github_actions_cloud_sqlite_runtime",
         "credential_mode": "synthetic_ci_only",
         "merchant_runtime_acceptance": "pending_staging",
         "repository": "Vertex-Systems-Network/vsn-stock-down-sort",
-        "workflow_run_id": "38241010236",
+        "workflow_run_id": "39076105071",
         "workflow_run_attempt": "1",
-        "workflow_run_number": 875,
+        "workflow_run_number": 903,
         "database_provider": "sqlite",
         "prisma_validate": "passed",
         "prisma_generate": "passed",
@@ -215,8 +215,8 @@
         "billing_catalog": "passed",
         "contract_tests": "passed",
         "build": "passed",
-        "evidence_artifact": "cloud-dev-evidence-1f5e0723b1a844999db8f43ee4f368cad3574412",
-        "note": "Exact source passed Cloud Dev; later signed Staging acceptance is recorded separately. Controlled merchant deletion race remains pending."
+        "evidence_artifact": "cloud-dev-evidence-0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
+        "note": "Exact source passed App Validation #903 and Cloud Dev SQLite Runtime for the guarded Staging deletion-race acceptance probe. Staging promotion and controlled merchant execution remain pending."
       },
       "previous_acceptance": {
         "accepted_source_ref": "a078ae76f06178991d97d482133abe2edf444c5e",
