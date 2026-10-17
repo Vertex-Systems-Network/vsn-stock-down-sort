@@ -1,0 +1,131 @@
+name: Staging Deletion Race Acceptance
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type RUN_CONTROLLED_DELETION_RACE"
+        required: true
+        type: string
+      source_ref:
+        description: "Exact development source deployed and released on Staging"
+        required: true
+        type: string
+      staging_shop:
+        description: "Dedicated staging Shopify test-store domain (*.myshopify.com)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stock-down-sort-staging-deletion-race
+  cancel-in-progress: false
+
+jobs:
+  controlled-race:
+    if: github.event.inputs.confirm == 'RUN_CONTROLLED_DELETION_RACE'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: cloudflare-staging
+    env:
+      SHOPIFY_API_SECRET: ${{ secrets.SHOPIFY_API_SECRET }}
+      SHOPIFY_APP_URL: https://vsn-stock-down-sort-staging.vertexsystemsnetwork.workers.dev
+      STAGING_SHOP_DOMAIN: ${{ github.event.inputs.staging_shop }}
+      SOURCE_REF: ${{ github.event.inputs.source_ref }}
+
+    steps:
+      - name: Checkout repository control state
+        uses: actions/checkout@v6
+        with:
+          ref: development
+          persist-credentials: false
+
+      - name: Verify exact Staging source
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, re
+          from pathlib import Path
+
+          source_ref = os.environ["SOURCE_REF"]
+          if re.fullmatch(r"[0-9a-f]{40}", source_ref) is None:
+              raise SystemExit("source_ref must be an exact 40-character Git commit SHA")
+
+          gates = json.loads(
+              Path("config/release/environment-gates.json").read_text(encoding="utf-8")
+          )
+          staging = gates.get("staging") or {}
+          if staging.get("deployed_source_ref") != source_ref:
+              raise SystemExit("source_ref does not match the recorded Staging deployment")
+          if not staging.get("deployment_record"):
+              raise SystemExit("Staging deployment evidence is missing")
+          print(f"staging_deployed_source=verified source_ref={source_ref}")
+          PY
+
+      - name: Run controlled merchant deletion race
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib
+          import hmac
+          import json
+          import os
+          import time
+          import urllib.error
+          import urllib.request
+
+          shop = os.environ["STAGING_SHOP_DOMAIN"].strip().lower()
+          path = "/internal/staging-deletion-race"
+          confirmation = "RUN_CONTROLLED_DELETION_RACE"
+          timestamp = str(int(time.time()))
+          message = f"{timestamp}\n{shop}\n{path}\n{confirmation}".encode("utf-8")
+          signature = hmac.new(
+              os.environ["SHOPIFY_API_SECRET"].encode("utf-8"),
+              message,
+              hashlib.sha256,
+          ).hexdigest()
+
+          request = urllib.request.Request(
+              os.environ["SHOPIFY_APP_URL"].rstrip("/") + path,
+              method="POST",
+              headers={
+                  "Content-Length": "0",
+                  "User-Agent": "vsn-stock-down-sort-staging-deletion-race/1.0",
+                  "X-VSN-Shop": shop,
+                  "X-VSN-Timestamp": timestamp,
+                  "X-VSN-Signature": signature,
+                  "X-VSN-Confirm": confirmation,
+              },
+          )
+
+          try:
+              with urllib.request.urlopen(request, timeout=60) as response:
+                  payload = json.loads(response.read().decode("utf-8"))
+          except urllib.error.HTTPError as exc:
+              body = exc.read().decode("utf-8", errors="replace")
+              raise RuntimeError(
+                  f"controlled race HTTP {exc.code}: {body[:1000]}"
+              ) from exc
+
+          if payload.get("ok") is not True:
+              raise RuntimeError("controlled deletion race returned ok=false")
+          if payload.get("expectedErrorObserved") is not True:
+              raise RuntimeError("actionable missing-settings error was not observed")
+          if payload.get("settingAbsentBeforeFixtureRestore") is not True:
+              raise RuntimeError("sort path recreated the deleted settings row")
+          if payload.get("sortActivityDelta") != 0:
+              raise RuntimeError("sort path created activity after settings deletion")
+          if payload.get("fixtureRestored") is not True:
+              raise RuntimeError("controlled fixture was not restored")
+
+          print("staging_controlled_deletion_race=pass")
+          print("staging_missing_settings_error=pass")
+          print("staging_deleted_setting_not_recreated=pass")
+          print("staging_deleted_setting_activity_delta=0")
+          print("staging_fixture_restore=pass")
+          print(f"staging_collection_id={payload.get('collectionId')}")
+          PY

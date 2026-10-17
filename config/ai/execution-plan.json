@@ -1862,9 +1862,9 @@
       "status": "in_progress",
       "blockers": [],
       "acceptance_criteria": [
-        "Use the dedicated Staging Shopify test store on source 030a884b594944aa78d81bfe538dc2c69e042002.",
-        "Exercise the merchant-facing Sort now path when collection settings are unavailable and verify the truthful recoverable result.",
-        "Confirm the Staging runtime does not recreate purged collection settings.",
+        "Use the dedicated Staging Shopify test store on the exact development source promoted through the guarded Staging flow.",
+        "Run the signed, explicitly confirmed Staging Deletion Race Acceptance workflow against an enabled merchant collection.",
+        "Confirm the actionable missing-settings result, zero replacement CollectionSetting rows before fixture restoration, and zero new sort activity.",
         "Record the test evidence without changing Live."
       ],
       "required_checks": [
@@ -1872,7 +1872,9 @@
         "CollectionSetting deletion-safe behavior",
         "Live remains untouched"
       ],
-      "completion_evidence": []
+      "completion_evidence": [
+        "Repository preparation added a Staging-only signed POST probe and guarded workflow that deletes the original CollectionSetting immediately after the real sorter reads it, verifies the Issue #197 error/no-recreation/no-activity contract, and restores the captured fixture in finally. Runtime acceptance remains pending until this exact source passes Dev, is manually promoted/released to Staging, and the workflow succeeds."
+      ]
     }
   ],
   "status_values": [
