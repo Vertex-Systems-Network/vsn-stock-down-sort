@@ -6,10 +6,17 @@ const read = (path) => fs.readFileSync(path, "utf8");
 
 test("public root uses branded Shopify-native UI and no starter placeholders", () => {
   const route = read("app/routes/_index/route.tsx");
+  const authRoute = read("app/routes/auth.login/route.tsx");
 
   assert.ok(route.includes('heading="VSN Stock Down Sort"'));
   assert.ok(route.includes("<AppProvider embedded={false}>"));
-  assert.ok(route.includes("<s-text-field"));
+  assert.ok(route.includes("Open the app from Shopify"));
+  assert.equal(route.includes("<s-text-field"), false);
+  assert.equal(route.includes('name="shop"'), false);
+  assert.equal(route.includes("example.myshopify.com"), false);
+  assert.ok(authRoute.includes("Open the app from Shopify"));
+  assert.equal(authRoute.includes('name="shop"'), false);
+  assert.equal(authRoute.includes("example.myshopify.com"), false);
   assert.ok(route.includes("Automatic stock sorting"));
   assert.equal(route.includes("A short heading about [your app]"), false);
   assert.equal(route.includes("A tagline about [your app]"), false);

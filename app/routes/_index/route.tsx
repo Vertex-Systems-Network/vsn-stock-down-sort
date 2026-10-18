@@ -1,8 +1,6 @@
 import { AppProvider } from "@shopify/shopify-app-react-router/react";
 import type { LoaderFunctionArgs } from "react-router";
-import { redirect, Form, useLoaderData } from "react-router";
-
-import { login } from "../../shopify.server";
+import { redirect } from "react-router";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const url = new URL(request.url);
@@ -11,12 +9,10 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     throw redirect(`/app?${url.searchParams.toString()}`);
   }
 
-  return { showForm: Boolean(login) };
+  return null;
 };
 
 export default function IndexPage() {
-  const { showForm } = useLoaderData<typeof loader>();
-
   return (
     <AppProvider embedded={false}>
       <s-page heading="VSN Stock Down Sort">
@@ -36,24 +32,13 @@ export default function IndexPage() {
           </s-stack>
         </s-section>
 
-        {showForm ? (
-          <s-section heading="Open the app">
-            <Form method="post" action="/auth/login">
-              <s-stack gap="base">
-                <s-text-field
-                  name="shop"
-                  label="Shop domain"
-                  details="example.myshopify.com"
-                  autocomplete="on"
-                  required
-                />
-                <s-button type="submit" variant="primary">
-                  Log in with Shopify
-                </s-button>
-              </s-stack>
-            </Form>
-          </s-section>
-        ) : null}
+        <s-section heading="Open the app from Shopify">
+          <s-text>
+            Install or open VSN Stock Down Sort from the Shopify App Store or
+            your Shopify Admin. Shopify will securely identify your store and
+            return you to the embedded app.
+          </s-text>
+        </s-section>
 
         <s-section heading="What you can manage">
           <s-grid
