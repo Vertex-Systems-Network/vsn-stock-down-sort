@@ -448,7 +448,8 @@
       "shop": "staging-oath3rth.myshopify.com",
       "workflow": "Staging Runtime Acceptance",
       "accepted_on_branch": "development",
-      "note": "Signed Shopify Staging runtime acceptance passed for the exact VSN branding and Shopify-owned install source. Health, queue, four-plan billing contract, Admin GraphQL, stored sessions, and active Unlimited subscription were verified."
+      "note": "Signed Shopify Staging runtime acceptance passed for the exact VSN branding and Shopify-owned install source. Health, queue, four-plan billing contract, Admin GraphQL, stored sessions, and active Unlimited subscription were verified.",
+      "run_id": 39147640046
     }
   },
   "live": {
