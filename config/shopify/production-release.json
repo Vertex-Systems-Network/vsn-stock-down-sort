@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "status": "released",
-  "release_authorized": false,
+  "status": "candidate_authorized",
+  "release_authorized": true,
   "production_worker": {
     "name": "vsn-stock-down-sort-production",
     "url": "https://vsn-stock-down-sort-production.vertexsystemsnetwork.workers.dev"
@@ -32,9 +32,9 @@
     "migrate_during_shopify_release": false,
     "require_migration_status_clean": true
   },
-  "authorized_version": "stock-down-sort-production-a8ed05c71c6e-5",
-  "authorized_source_ref": "a8ed05c71c6e35542a2a1b75e5cc623991a59468",
-  "authorization_record": "User explicitly authorized Live deployment on 2026-10-18 and explicitly withheld Shopify App Store feedback submission/resubmission. Staging-accepted source 0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8 was promoted through reviewed main PR #271, with accepted_main_ref bound by PR #272. Production Readiness #13 / run 39092096697 passed. Cloudflare Production Prepare #11 / run 39092367047 passed Worker deployment, PostgreSQL migrations, queue/DLQ readiness, billing contract, and production health. Shopify Production Candidate #5 / run 39092568806 created exact unreleased version stock-down-sort-production-a8ed05c71c6e-5. This record authorizes release of only that version to the existing Live app and does not authorize marking reviewer feedback resolved or resubmitting to Shopify App Store review.",
+  "authorized_version": "stock-down-sort-production-08402249b2d1-6",
+  "authorized_source_ref": "08402249b2d1134677eb7af6b9665579cb805020",
+  "authorization_record": "User authorized continuation of the previously approved Live promotion. Staging-accepted VSN branding source 7be9647dd4aed44e24b6f2e93fa97b9229b152ea was promoted through PR #280 and bound to main by PR #281. Production Readiness #14 / run 39149301489 passed. Cloudflare Production Prepare #12 / run 39149608372 passed. Shopify Production Candidate #6 / run 39149947543 created exact unreleased version stock-down-sort-production-08402249b2d1-6. This authorizes only that version for the existing Live app; Shopify App Store submission remains separate.",
   "governance": {
     "promotion_order": [
       "local_dev",
@@ -49,33 +49,6 @@
   },
   "previous_release_record": {
     "workflow": "Shopify Production Release",
-    "run_number": 4,
-    "run_id": 38050210445,
-    "branch": "main",
-    "control_head_sha": "34eaca08f0796abbbc2fedbf10ebb2874cb0c2b8",
-    "version": "stock-down-sort-production-2cf6adef43eb-4",
-    "source_ref": "2cf6adef43ebe3b1292fa0af1c3d5b692c73efff",
-    "release_step": "passed",
-    "version_released_to_users": true,
-    "version_visible_after_release": true,
-    "remote_app_name": "VSN | Stock Down Sort",
-    "remote_name_verified_from_cli_output": true,
-    "workflow_conclusion": "success"
-  },
-  "candidate_record": {
-    "workflow": "Shopify Production Candidate",
-    "run_number": 5,
-    "run_id": 39092568806,
-    "branch": "main",
-    "source_ref": "a8ed05c71c6e35542a2a1b75e5cc623991a59468",
-    "version": "stock-down-sort-production-a8ed05c71c6e-5",
-    "candidate_status": "unreleased",
-    "production_worker_prepare_run_id": 39092367047,
-    "production_readiness_run_id": 39092096697,
-    "shopify_review_submission_authorized": false
-  },
-  "release_record": {
-    "workflow": "Shopify Production Release",
     "run_number": 5,
     "run_id": 39092990088,
     "branch": "main",
@@ -89,5 +62,17 @@
     "remote_name_verified_from_cli_output": true,
     "workflow_conclusion": "success",
     "shopify_review_submission_performed": false
+  },
+  "candidate_record": {
+    "workflow": "Shopify Production Candidate",
+    "run_number": 6,
+    "run_id": 39149947543,
+    "branch": "main",
+    "source_ref": "08402249b2d1134677eb7af6b9665579cb805020",
+    "version": "stock-down-sort-production-08402249b2d1-6",
+    "candidate_status": "unreleased",
+    "production_worker_prepare_run_id": 39149608372,
+    "production_readiness_run_id": 39149301489,
+    "shopify_review_submission_authorized": false
   }
 }
