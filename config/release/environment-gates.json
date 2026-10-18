@@ -64,7 +64,7 @@
       "local_and_live_configs_untouched": true,
       "version_run_id": 39147420950
     },
-    "note": "Exact Cloud Dev-accepted VSN branding source deployed and released to isolated Staging; signed Shopify runtime acceptance passed. Live remains gated by reviewed main promotion.",
+    "note": "Signed Staging acceptance for exact source is recorded on reviewed main promotion 7f04746deca83f37b565f491cda37f23bd69e717. Live production preparation may proceed through the required gates.",
     "previous_acceptance": {
       "status": "accepted",
       "required_checks": [
@@ -411,7 +411,7 @@
     "accepted_source_ref": "7be9647dd4aed44e24b6f2e93fa97b9229b152ea",
     "accepted_at": "2026-10-18T17:07:47Z",
     "accepted_control_head_sha": "8ee0c151d0e97f935764e3c30efc003376d6d2c9",
-    "accepted_on_branch": "development",
+    "accepted_on_branch": "main",
     "runtime_acceptance_record": {
       "workflow": "Staging Runtime Acceptance",
       "run_number": 24,
@@ -450,7 +450,8 @@
       "accepted_on_branch": "development",
       "note": "Signed Shopify Staging runtime acceptance passed for the exact VSN branding and Shopify-owned install source. Health, queue, four-plan billing contract, Admin GraphQL, stored sessions, and active Unlimited subscription were verified.",
       "run_id": 39147640046
-    }
+    },
+    "accepted_main_ref": "7f04746deca83f37b565f491cda37f23bd69e717"
   },
   "live": {
     "status": "accepted",
