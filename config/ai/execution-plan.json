@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "active_issue": 197,
+  "active_issue": null,
   "phases": [
     {
       "id": "PHASE-01",
@@ -308,7 +308,7 @@
       "dependencies": [
         "PHASE-09"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "exit_criteria": [
         "SupportRequest persistence exists in Local SQLite and hosted PostgreSQL with additive migrations and schema parity.",
         "Authenticated merchants can create and view only their own shop-scoped support requests.",
@@ -1859,7 +1859,7 @@
         "ISSUE-197-WU-05"
       ],
       "priority": 90,
-      "status": "in_progress",
+      "status": "complete",
       "blockers": [],
       "acceptance_criteria": [
         "Use the dedicated Staging Shopify test store on the exact development source promoted through the guarded Staging flow.",
@@ -1873,7 +1873,9 @@
         "Live remains untouched"
       ],
       "completion_evidence": [
-        "Repository preparation added a Staging-only signed POST probe and guarded workflow that deletes the original CollectionSetting immediately after the real sorter reads it, verifies the Issue #197 error/no-recreation/no-activity contract, and restores the captured fixture in finally. Runtime acceptance remains pending until this exact source passes Dev, is manually promoted/released to Staging, and the workflow succeeds."
+        "Exact source 0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8 passed Cloudflare Staging Deploy #25 / run 39077028208, Shopify Staging Version #18 / run 39077857567, Shopify Staging Release #19 / run 39078241897, and signed Staging Runtime Acceptance #23 / run 39078354326.",
+        "Controlled Staging Deletion Race Acceptance #2 / run 39079137505 passed against staging-oath3rth.myshopify.com: actionable missing-settings error observed, deleted CollectionSetting remained absent before restore, sort activity delta was zero, and fixture restoration passed for collection gid://shopify/Collection/645188911476.",
+        "Workflow registration PR #269 merged to main solely to enable manual dispatch. Live/Production remained untouched and no Shopify review submission was made."
       ]
     }
   ],
@@ -1890,17 +1892,17 @@
     "deprecated"
   ],
   "last_reconciled_repository_ref": "9973f28e729cdd546eec43ecc7314c41eed1a97e",
-  "active_issue_status": "in_progress",
-  "active_issue_note": "Cloud Dev and signed Staging runtime acceptance passed for exact source e938eb843489777e2c7197e27d20e49a1e0b2fa3. General Sort now no-op and publication rule persistence passed; the CollectionSetting deletion race in #197 still needs a targeted regression.",
+  "active_issue_status": "none",
+  "active_issue_note": "Issue #197 completed after controlled Staging deletion-race run 39079137505 passed for exact source 0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8. Live remains untouched.",
   "runtime_track": {
     "issue": 197,
-    "status": "staging_runtime_verified_targeted_race_pending",
+    "status": "issue_197_controlled_staging_race_accepted",
     "repository_implementation": "complete",
     "selected_capabilities": "26/26",
     "scope_parity_baseline_ref": "6b3ac8681e6e6c4429c26da11a07909f1acb689a",
-    "current_head_runtime_acceptance": "signed_staging_runtime_passed_targeted_race_pending",
-    "next_gate": "Target the CollectionSetting deletion-during-sort race without recreating purged data. Keep Live untouched. Repository Staging gate remains verification_required pending accepted evidence on main.",
-    "development_head": "e938eb843489777e2c7197e27d20e49a1e0b2fa3",
+    "current_head_runtime_acceptance": "signed_staging_runtime_and_controlled_deletion_race_passed",
+    "next_gate": "Issue #197 is complete. Live promotion and Shopify review submission remain separately authorized actions.",
+    "development_head": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
     "local_dev_attempt": {
       "source_ref": "e432b567e1da0b6199f0db143bb229e2890e2822",
       "status": "blocked",

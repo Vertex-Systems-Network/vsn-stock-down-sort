@@ -2,7 +2,7 @@ schema_version: 1
 compatibility_mirror: true
 canonical_state: config/ai/project-state.json
 canonical_plan: config/ai/execution-plan.json
-active_issue: 197
+active_issue: null
 project: VSN Stock Down Sort
 repository: Vertex-Systems-Network/vsn-stock-down-sort
 protocol: ANPOS
@@ -11,5 +11,5 @@ current_phase: PHASE-10
 current_module: sorting-controls
 current_work_unit: ISSUE-197-WU-06
 note: >
-  Staging accepted for development source 1f5e0723b1a844999db8f43ee4f368cad3574412; Live runs earlier release 2cf6adef43ebe3b1292fa0af1c3d5b692c73efff.
-  WU-06 tracks the controlled deletion-during-Sort-now merchant test on Staging.
+  Issue #197 controlled deletion race passed on Staging source 0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8 in run 39079137505.
+  Live remains on the earlier release and was untouched.
