@@ -25,7 +25,7 @@
     }
   },
   "staging": {
-    "status": "verification_required",
+    "status": "accepted",
     "required_checks": [
       "Staging runtime health",
       "Staging queue/DLQ readiness",
@@ -50,7 +50,7 @@
       "runtime_health": "passed",
       "queue_readiness": "passed",
       "billing_contract": "four_plans_10_day_trials",
-      "shopify_acceptance": "pending_staging_runtime_acceptance"
+      "shopify_acceptance": "passed"
     },
     "shopify_release_record": {
       "workflow": "Shopify Staging Release",
@@ -64,7 +64,7 @@
       "local_and_live_configs_untouched": true,
       "version_run_id": 39147420950
     },
-    "note": "Exact Cloud Dev-accepted source deployed to isolated Staging and Shopify Staging version released. Signed Shopify runtime acceptance remains required; Live untouched.",
+    "note": "Exact Cloud Dev-accepted VSN branding source deployed and released to isolated Staging; signed Shopify runtime acceptance passed. Live remains gated by reviewed main promotion.",
     "previous_acceptance": {
       "status": "accepted",
       "required_checks": [
@@ -407,6 +407,49 @@
         "fixture_restore": "passed"
       },
       "note": "Exact source passed Worker deploy, Shopify Staging version/release, signed runtime acceptance, and controlled Issue #197 deletion race. Live untouched."
+    },
+    "accepted_source_ref": "7be9647dd4aed44e24b6f2e93fa97b9229b152ea",
+    "accepted_at": "2026-10-18T17:07:47Z",
+    "accepted_control_head_sha": "8ee0c151d0e97f935764e3c30efc003376d6d2c9",
+    "accepted_on_branch": "development",
+    "runtime_acceptance_record": {
+      "workflow": "Staging Runtime Acceptance",
+      "run_number": 24,
+      "run_id": 39147640046,
+      "run_attempt": 2,
+      "branch": "development",
+      "control_head_sha": "8ee0c151d0e97f935764e3c30efc003376d6d2c9",
+      "source_ref": "7be9647dd4aed44e24b6f2e93fa97b9229b152ea",
+      "shop": "staging-oath3rth.myshopify.com",
+      "status": "passed",
+      "checks": {
+        "runtime_health": "passed",
+        "queue_readiness": "passed",
+        "four_plan_billing_contract": "passed",
+        "signed_shopify_session": "passed",
+        "admin_graphql_read": "passed",
+        "subscription_read": "passed"
+      },
+      "stored_session_count": 2,
+      "active_subscription_count": 1,
+      "verified_plan": "unlimited"
+    },
+    "evidence_record": {
+      "source_ref": "7be9647dd4aed44e24b6f2e93fa97b9229b152ea",
+      "branch": "development",
+      "workflow_run_id": 39147640046,
+      "workflow_run_attempt": 2,
+      "offline_shopify_session": "passed",
+      "admin_graphql": "passed",
+      "subscription_read": "passed",
+      "stored_session_count": 2,
+      "active_subscription_count": 1,
+      "verified_plan": "unlimited",
+      "shop": "staging-oath3rth.myshopify.com",
+      "workflow": "Staging Runtime Acceptance",
+      "accepted_on_branch": "development",
+      "note": "Signed Shopify Staging runtime acceptance passed for the exact VSN branding and Shopify-owned install source. Health, queue, four-plan billing contract, Admin GraphQL, stored sessions, and active Unlimited subscription were verified.",
+      "run_id": 39147640046
     }
   },
   "live": {
