@@ -49,21 +49,6 @@
   },
   "previous_release_record": {
     "workflow": "Shopify Production Release",
-    "run_number": 3,
-    "run_id": 37381556444,
-    "branch": "main",
-    "control_head_sha": "d9a0203043ecc95d0bab2977f6efd227ca8d0c9f",
-    "version": "stock-down-sort-production-14227a5f2603-3",
-    "source_ref": "14227a5f2603205aee3789b71494ee9380abb264",
-    "release_step": "passed",
-    "version_released_to_users": true,
-    "version_visible_after_release": true,
-    "remote_app_name": "VSN | Stock Down Sort",
-    "remote_name_verified_from_cli_output": true,
-    "workflow_conclusion": "success"
-  },
-  "release_record": {
-    "workflow": "Shopify Production Release",
     "run_number": 4,
     "run_id": 38050210445,
     "branch": "main",
