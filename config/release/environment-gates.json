@@ -346,7 +346,7 @@
     },
     "accepted_source_ref": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
     "accepted_control_head_sha": "aa2fb5eb70ceae8cd5cfd1a9830099968ee17742",
-    "accepted_on_branch": "development",
+    "accepted_on_branch": "main",
     "evidence_record": {
       "source_ref": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
       "branch": "development",
@@ -365,7 +365,8 @@
       "sort_activity_delta": 0,
       "fixture_restore": "passed"
     },
-    "note": "Exact source passed Worker deploy, Shopify Staging version/release, signed runtime acceptance, and controlled Issue #197 deletion race. Live untouched."
+    "note": "Exact source passed Worker deploy, Shopify Staging version/release, signed runtime acceptance, and controlled Issue #197 deletion race. Live untouched.",
+    "accepted_main_ref": "87effbdaff2e2eb5ed16d9728c23b111195d5e0b"
   },
   "live": {
     "status": "accepted",
