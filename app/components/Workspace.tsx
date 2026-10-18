@@ -203,7 +203,7 @@ export function Workspace({
           aria-label={`${appName} home`}
         >
           <span className="vsn-mark" aria-hidden="true">
-            V
+            <img src="/vsn-mark.png" alt="" />
           </span>
           <span>{appName}</span>
           {environmentLabel ? (

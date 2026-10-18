@@ -6,10 +6,17 @@ const read = (path) => fs.readFileSync(path, "utf8");
 
 test("public root uses branded Shopify-native UI and no starter placeholders", () => {
   const route = read("app/routes/_index/route.tsx");
+  const authRoute = read("app/routes/auth.login/route.tsx");
 
   assert.ok(route.includes('heading="VSN Stock Down Sort"'));
   assert.ok(route.includes("<AppProvider embedded={false}>"));
-  assert.ok(route.includes("<s-text-field"));
+  assert.ok(route.includes("Open the app from Shopify"));
+  assert.equal(route.includes("<s-text-field"), false);
+  assert.equal(route.includes('name="shop"'), false);
+  assert.equal(route.includes("example.myshopify.com"), false);
+  assert.ok(authRoute.includes("Open the app from Shopify"));
+  assert.equal(authRoute.includes('name="shop"'), false);
+  assert.equal(authRoute.includes("example.myshopify.com"), false);
   assert.ok(route.includes("Automatic stock sorting"));
   assert.equal(route.includes("A short heading about [your app]"), false);
   assert.equal(route.includes("A tagline about [your app]"), false);
@@ -59,12 +66,13 @@ test("embedded app uses the same branded workspace pattern as VSN Metafields", (
   assert.ok(workspace.includes("vsn-sidebar"));
   assert.ok(workspace.includes("Collapse menu"));
   assert.ok(workspace.includes("Need a hand?"));
+  assert.ok(workspace.includes('src="/vsn-mark.png"'));
   assert.ok(styles.includes(".vsn-hero"));
   assert.ok(styles.includes(".vsn-plan-grid"));
   assert.ok(styles.includes("#3e4144"));
-  assert.ok(styles.includes("#625ba8"));
-  assert.ok(styles.includes("#5cc9d7"));
-  assert.ok(styles.includes("#6488c6"));
+  assert.ok(styles.includes("#616cb3"));
+  assert.ok(styles.includes("#5ac6d5"));
+  assert.ok(styles.includes("#5ea4cd"));
   assert.ok(home.includes("Available first. Sold out last. Automatically."));
   assert.ok(home.includes("vsn-task-grid"));
 });
@@ -131,9 +139,9 @@ test("workspace UX improvements stay inside the app and expose beginner document
   assert.ok(styles.includes(".vsn-workspace.is-collapsed .vsn-nav-tooltip"));
   assert.ok(workspace.includes("/app/documentation"));
 
-  assert.ok(styles.includes("--vsn-accent: #625ba8"));
-  assert.ok(styles.includes("--vsn-accent-teal: #5cc9d7"));
-  assert.ok(styles.includes("--vsn-accent-blue: #6488c6"));
+  assert.ok(styles.includes("--vsn-accent: #616cb3"));
+  assert.ok(styles.includes("--vsn-accent-teal: #5ac6d5"));
+  assert.ok(styles.includes("--vsn-accent-blue: #5ea4cd"));
   assert.ok(styles.includes("--vsn-ink: #3e4144"));
 
   assert.ok(docs.includes("Learn VSN Stock Down Sort from zero."));
