@@ -33,15 +33,16 @@
       "Staging Shopify subscription read",
       "Four-plan billing catalog contract"
     ],
-    "deployed_source_ref": "1f5e0723b1a844999db8f43ee4f368cad3574412",
+    "deployed_source_ref": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
     "deployment_record": {
       "workflow": "Cloudflare Staging Deploy",
-      "run_number": 24,
-      "run_id": 38262241511,
+      "run_number": 25,
+      "run_id": 39077028208,
       "branch": "development",
-      "source_ref": "1f5e0723b1a844999db8f43ee4f368cad3574412",
+      "control_head_sha": "640b628281b35af3b98996dfbc34572dbdf35d12",
+      "source_ref": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
       "worker_url": "https://vsn-stock-down-sort-staging.vertexsystemsnetwork.workers.dev",
-      "worker_version_id": "911b07ec-d044-4503-be3d-90f69f316043",
+      "worker_version_id": "087fdeb2-0895-4a42-8b8f-9804728737c7",
       "database_provider": "postgresql",
       "prisma_migrations": "passed",
       "queue": "vsn-stock-down-sort-staging-sort-jobs",
@@ -49,7 +50,7 @@
       "runtime_health": "passed",
       "queue_readiness": "passed",
       "billing_contract": "four_plans_10_day_trials",
-      "shopify_acceptance": "pending_staging_runtime_acceptance"
+      "shopify_acceptance": "passed"
     },
     "previous_acceptance": {
       "status": "accepted",
@@ -306,64 +307,65 @@
         "accepted_on_branch": "development"
       }
     },
-    "note": "Exact source passed Worker deploy, Shopify Staging version release, and signed runtime acceptance after release. Controlled merchant deletion-during-Sort-now race remains pending. No main/Live promotion claimed.",
     "shopify_release_record": {
       "workflow": "Shopify Staging Release",
-      "run_number": 18,
-      "run_id": 38284082761,
+      "run_number": 19,
+      "run_id": 39078241897,
       "branch": "development",
-      "control_head_sha": "978f9ddf2718347a6762645b59882f6e271b86ad",
-      "source_ref": "1f5e0723b1a844999db8f43ee4f368cad3574412",
-      "version": "stock-down-sort-staging-1f5e0723b1a8-17",
+      "control_head_sha": "aa2fb5eb70ceae8cd5cfd1a9830099968ee17742",
+      "source_ref": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
+      "version": "stock-down-sort-staging-0171b168fe9c-18",
       "status": "released",
       "local_and_live_configs_untouched": true,
-      "version_run_id": 38283838318
+      "version_run_id": 39077857567
     },
     "runtime_acceptance_record": {
       "workflow": "Staging Runtime Acceptance",
-      "run_number": 22,
-      "run_id": 38283610600,
-      "run_attempt": 2,
+      "run_number": 23,
+      "run_id": 39078354326,
+      "run_attempt": 1,
       "branch": "development",
-      "control_head_sha": "978f9ddf2718347a6762645b59882f6e271b86ad",
-      "source_ref": "1f5e0723b1a844999db8f43ee4f368cad3574412",
+      "control_head_sha": "aa2fb5eb70ceae8cd5cfd1a9830099968ee17742",
+      "source_ref": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
       "shop": "staging-oath3rth.myshopify.com",
       "status": "passed",
-      "checks": {
-        "runtime_health": "passed",
-        "queue_readiness": "passed",
-        "four_plan_billing_contract": "passed",
-        "signed_shopify_session": "passed",
-        "admin_graphql_read": "passed",
-        "subscription_read": "passed"
-      },
-      "stored_session_count": 2,
-      "active_subscription_count": 1,
-      "verified_plan": "unlimited",
-      "merchant_ui": {
-        "sort_now_race_retest": "pending",
-        "note": "Signed runtime workflow does not force deletion during Sort now."
-      }
+      "verified_plan": "unlimited"
     },
-    "accepted_source_ref": "1f5e0723b1a844999db8f43ee4f368cad3574412",
-    "accepted_control_head_sha": "978f9ddf2718347a6762645b59882f6e271b86ad",
+    "deletion_race_acceptance_record": {
+      "workflow": "Staging Deletion Race Acceptance",
+      "run_number": 2,
+      "run_id": 39079137505,
+      "branch": "development",
+      "source_ref": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
+      "shop": "staging-oath3rth.myshopify.com",
+      "collection_id": "gid://shopify/Collection/645188911476",
+      "expected_missing_settings_error": "passed",
+      "deleted_setting_not_recreated": "passed",
+      "sort_activity_delta": 0,
+      "fixture_restore": "passed"
+    },
+    "accepted_source_ref": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
+    "accepted_control_head_sha": "aa2fb5eb70ceae8cd5cfd1a9830099968ee17742",
     "accepted_on_branch": "development",
     "evidence_record": {
-      "source_ref": "1f5e0723b1a844999db8f43ee4f368cad3574412",
+      "source_ref": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
       "branch": "development",
-      "workflow_run_id": 38283610600,
-      "run_id": 38283610600,
-      "run_attempt": 2,
+      "workflow_run_id": 39078354326,
+      "run_id": 39078354326,
+      "run_attempt": 1,
       "shop": "staging-oath3rth.myshopify.com",
-      "workflow": "Staging Runtime Acceptance",
       "offline_shopify_session": "passed",
       "admin_graphql": "passed",
       "subscription_read": "passed",
       "stored_session_count": 2,
       "active_subscription_count": 1,
       "verified_plan": "unlimited",
-      "note": "Signed acceptance rerun after Shopify Staging version release; controlled merchant deletion race remains pending."
-    }
+      "controlled_deletion_race_run_id": 39079137505,
+      "deleted_setting_not_recreated": "passed",
+      "sort_activity_delta": 0,
+      "fixture_restore": "passed"
+    },
+    "note": "Exact source passed Worker deploy, Shopify Staging version/release, signed runtime acceptance, and controlled Issue #197 deletion race. Live untouched."
   },
   "live": {
     "status": "accepted",
@@ -608,16 +610,16 @@
   },
   "cloud_dev": {
     "status": "accepted",
-    "accepted_source_ref": "1f5e0723b1a844999db8f43ee4f368cad3574412",
-    "accepted_at": "2026-10-12T11:12:29Z",
+    "accepted_source_ref": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
+    "accepted_at": "2026-10-17T22:44:49Z",
     "evidence_record": {
       "verification_mode": "github_actions_cloud_sqlite_runtime",
       "credential_mode": "synthetic_ci_only",
       "merchant_runtime_acceptance": "pending_staging",
       "repository": "Vertex-Systems-Network/vsn-stock-down-sort",
-      "workflow_run_id": "38241010236",
+      "workflow_run_id": "39076105071",
       "workflow_run_attempt": "1",
-      "workflow_run_number": 875,
+      "workflow_run_number": 903,
       "database_provider": "sqlite",
       "prisma_validate": "passed",
       "prisma_generate": "passed",
@@ -628,8 +630,8 @@
       "billing_catalog": "passed",
       "contract_tests": "passed",
       "build": "passed",
-      "evidence_artifact": "cloud-dev-evidence-1f5e0723b1a844999db8f43ee4f368cad3574412",
-      "note": "Post-merge development run #875 passed validation and Cloud Dev SQLite Runtime including atomic sort metadata/activity fixture. Hosted PostgreSQL and controlled Staging merchant deletion race remain pending; no Staging promotion is claimed."
+      "evidence_artifact": "cloud-dev-evidence-0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
+      "note": "Post-merge development run #903 passed validation and Cloud Dev SQLite Runtime for the guarded Staging deletion-race acceptance probe. Hosted PostgreSQL and controlled Staging merchant execution remain pending; no Staging promotion is claimed."
     },
     "previous_acceptance": {
       "status": "accepted",

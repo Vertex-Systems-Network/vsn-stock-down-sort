@@ -4,13 +4,13 @@
   "current_phase": "PHASE-10",
   "current_module": "sorting-controls",
   "current_work_unit": "ISSUE-197-WU-06",
-  "active_issue": 197,
-  "last_verified_completion": "Staging exact source 1f5e0723b1a844999db8f43ee4f368cad3574412 deployed (run 38262241511), Shopify version released (run 38284082761), and signed runtime accepted after release (run 38283610600 attempt 2). Controlled merchant deletion-during-Sort-now race remains pending for Issue #197. Historical Live release 2cf6adef43ebe3b1292fa0af1c3d5b692c73efff is separate; no promotion of this latest source to Live.",
-  "next_valid_work_unit": "Run controlled deletion-during-Sort-now merchant test on accepted Staging source 1f5e0723b1a844999db8f43ee4f368cad3574412; verify missing-settings response and no recreated shop data, then record evidence. No Shopify review submission.",
+  "active_issue": null,
+  "last_verified_completion": "Issue #197 controlled merchant deletion race passed on Staging for exact source 0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8 in Staging Deletion Race Acceptance #2 / run 39079137505 after Worker deploy, Shopify version/release, and signed runtime acceptance. Deleted settings were not recreated, activity delta was zero, and the fixture was restored. Live remained untouched.",
+  "next_valid_work_unit": "Repository development is complete for the current scope; proceed to the separately authorized final acceptance cycle only after reviewing remaining dependency and Actions warnings.",
   "progress": {
     "total_work_units": 49,
-    "complete": 47,
-    "in_progress": 1,
+    "complete": 48,
+    "in_progress": 0,
     "blocked": 0,
     "deferred": 0,
     "deprecated": 1,
@@ -28,7 +28,7 @@
     "No persistent ANPOS orchestrator runtime is configured; continuous background Supervisor/Worker leases must not be claimed."
   ],
   "critical_defects": [],
-  "qa_readiness": "Exact source 1f5e0723b1a844999db8f43ee4f368cad3574412 passed Cloud Dev, Staging Worker deployment, Shopify Staging version release, and signed runtime acceptance. Controlled merchant deletion-during-sort test remains pending. Live is on a separate earlier release.",
+  "qa_readiness": "Exact source 0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8 passed Cloud Dev, Staging Worker deployment, Shopify Staging version/release, signed runtime acceptance, and the controlled deletion-during-sort race. Live is on a separate earlier release.",
   "security_readiness": "main_ruleset_validate_required; Local SQLite requires no hosted DB/Neon credentials; Staging/Production Neon credential isolation remains enforced",
   "last_reconciled_repository_ref": "a50b6c759290b8e87dfd917a9f765e14065b3cec",
   "last_reconciled_at": "2026-10-12",
@@ -86,10 +86,10 @@
     },
     "latest_development_validation": {
       "workflow": "App Validation",
-      "run_id": 38241010236,
+      "run_id": 39076105071,
       "status": "completed",
       "conclusion": "success",
-      "validated_head_sha": "1f5e0723b1a844999db8f43ee4f368cad3574412",
+      "validated_head_sha": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
       "cloud_dev_runtime": "passed"
     },
     "issue_197_race_regression": {
@@ -144,12 +144,12 @@
     ],
     "truth_rule": "No environment or billing plan is marked accepted without live evidence."
   },
-  "active_issue_status": "in_progress",
-  "active_issue_note": "Latest Staging source 1f5e0723b1a844999db8f43ee4f368cad3574412 passed Worker deploy #24, Shopify release #18 and signed acceptance #22 attempt 2. Ordinary Sort now and SQLite deletion regression are separate evidence; controlled Staging merchant deletion race remains pending. Live remains on earlier source 2cf6adef43ebe3b1292fa0af1c3d5b692c73efff; Issue #197 stays open.",
+  "active_issue_status": "none",
+  "active_issue_note": "Issue #197 acceptance completed on exact Staging source 0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8. Controlled race run 39079137505 verified the actionable error, no settings-row recreation, zero sort activity, and fixture restoration. Live remains on earlier source 2cf6adef43ebe3b1292fa0af1c3d5b692c73efff.",
   "runtime_track": {
     "issue": 197,
-    "issue_status": "open",
-    "status": "issue_197_staging_and_live_released_controlled_merchant_race_pending",
+    "issue_status": "completed",
+    "status": "issue_197_controlled_staging_race_accepted",
     "repository_preparation": "complete",
     "previous_release_runtime_testing": "complete",
     "local_dev": {
@@ -157,13 +157,13 @@
       "status": "accepted_previous_source"
     },
     "staging": {
-      "deployed_source_ref": "1f5e0723b1a844999db8f43ee4f368cad3574412",
-      "accepted_source_ref": "1f5e0723b1a844999db8f43ee4f368cad3574412",
+      "deployed_source_ref": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
+      "accepted_source_ref": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
       "status": "accepted",
-      "deployment_run_id": 38262241511,
-      "shopify_release_run_id": 38284082761,
-      "shopify_version_run_id": 38283838318,
-      "runtime_acceptance_run_id": 38283610600,
+      "deployment_run_id": 39077028208,
+      "shopify_release_run_id": 39078241897,
+      "shopify_version_run_id": 39077857567,
+      "runtime_acceptance_run_id": 39078354326,
       "runtime_checks": "passed",
       "signed_shopify_session": "passed",
       "admin_graphql_read": "passed",
@@ -171,9 +171,13 @@
       "stored_session_count": 2,
       "active_subscription_count": 1,
       "verified_plan": "unlimited",
-      "merchant_sort_now_race_retest": "pending",
-      "previous_accepted_source_ref": "a078ae76f06178991d97d482133abe2edf444c5e",
-      "runtime_acceptance_run_attempt": 2
+      "merchant_sort_now_race_retest": "passed",
+      "controlled_race_run_id": 39079137505,
+      "deleted_setting_not_recreated": "passed",
+      "sort_activity_delta": 0,
+      "fixture_restore": "passed",
+      "previous_accepted_source_ref": "1f5e0723b1a844999db8f43ee4f368cad3574412",
+      "runtime_acceptance_run_attempt": 1
     },
     "live": {
       "accepted_source_ref": "2cf6adef43ebe3b1292fa0af1c3d5b692c73efff",
@@ -182,8 +186,8 @@
       "release_run_id": 38050210445,
       "previous_accepted_source_ref": "14227a5f2603205aee3789b71494ee9380abb264"
     },
-    "next_gate": "Run controlled deletion-during-Sort-now merchant test on accepted Staging source 1f5e0723b1a844999db8f43ee4f368cad3574412; verify missing-settings response and no recreated shop data, then record evidence. No Shopify review submission.",
-    "development_head_resolution": "Cloud Dev accepted 1f5e0723b1a844999db8f43ee4f368cad3574412 in run 38241010236; Staging signed acceptance run 38283610600 attempt 2 passed after Shopify release, but did not invoke merchant Sort now or force deletion. Controlled race pending.",
+    "next_gate": "Issue #197 is complete. Live promotion and Shopify review submission remain separately authorized actions.",
+    "development_head_resolution": "Cloud Dev accepted 0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8 in run 39076105071; Staging deploy/version/release/runtime acceptance passed, followed by controlled deletion-race run 39079137505 with no row recreation and zero activity delta.",
     "latest_local_attempt": {
       "source_ref": "e432b567e1da0b6199f0db143bb229e2890e2822",
       "status": "blocked",
@@ -195,16 +199,16 @@
     },
     "cloud_dev": {
       "status": "accepted",
-      "accepted_source_ref": "1f5e0723b1a844999db8f43ee4f368cad3574412",
-      "accepted_at": "2026-10-12T11:12:29Z",
+      "accepted_source_ref": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
+      "accepted_at": "2026-10-17T22:44:49Z",
       "evidence_record": {
         "verification_mode": "github_actions_cloud_sqlite_runtime",
         "credential_mode": "synthetic_ci_only",
         "merchant_runtime_acceptance": "pending_staging",
         "repository": "Vertex-Systems-Network/vsn-stock-down-sort",
-        "workflow_run_id": "38241010236",
+        "workflow_run_id": "39076105071",
         "workflow_run_attempt": "1",
-        "workflow_run_number": 875,
+        "workflow_run_number": 903,
         "database_provider": "sqlite",
         "prisma_validate": "passed",
         "prisma_generate": "passed",
@@ -215,8 +219,8 @@
         "billing_catalog": "passed",
         "contract_tests": "passed",
         "build": "passed",
-        "evidence_artifact": "cloud-dev-evidence-1f5e0723b1a844999db8f43ee4f368cad3574412",
-        "note": "Exact source passed Cloud Dev; later signed Staging acceptance is recorded separately. Controlled merchant deletion race remains pending."
+        "evidence_artifact": "cloud-dev-evidence-0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
+        "note": "Exact source passed App Validation #903 and Cloud Dev SQLite Runtime for the guarded Staging deletion-race acceptance probe. Staging promotion and controlled merchant execution remain pending."
       },
       "previous_acceptance": {
         "accepted_source_ref": "a078ae76f06178991d97d482133abe2edf444c5e",
