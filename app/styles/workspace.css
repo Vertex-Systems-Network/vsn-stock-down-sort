@@ -11,9 +11,9 @@ body {
   --vsn-sidebar-width: 220px;
   --vsn-ink: #3e4144;
   --vsn-muted: #72767b;
-  --vsn-accent: #625ba8;
-  --vsn-accent-teal: #5cc9d7;
-  --vsn-accent-blue: #6488c6;
+  --vsn-accent: #616cb3;
+  --vsn-accent-teal: #5ac6d5;
+  --vsn-accent-blue: #5ea4cd;
   --vsn-accent-dark: #3e4144;
   --vsn-soft: #f1f0fa;
   --vsn-soft-teal: #eefafb;
@@ -70,11 +70,14 @@ body {
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #5cc9d7 0 33%, #625ba8 33% 67%, #6488c6 67% 100%);
-  color: #fff;
-  font-size: 21px;
-  font-weight: 750;
+  flex: 0 0 36px;
+}
+
+.vsn-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .vsn-version {
@@ -210,7 +213,7 @@ body {
 }
 
 .vsn-nav-link.active {
-  background: linear-gradient(90deg, #5cc9d726, #625ba81a);
+  background: linear-gradient(90deg, #5ac6d526, #616cb31a);
   color: var(--vsn-accent) !important;
   box-shadow: inset 3px 0 0 var(--vsn-accent-teal);
 }
@@ -247,7 +250,7 @@ body {
 }
 
 .vsn-workspace :focus-visible {
-  outline: 3px solid #625ba8;
+  outline: 3px solid #616cb3;
   outline-offset: 2px;
 }
 
@@ -331,7 +334,7 @@ body {
   padding: 30px;
   margin: 0 0 18px;
   border-radius: 18px;
-  background: linear-gradient(135deg, #3e4144 0%, #494a63 48%, #625ba8 100%);
+  background: linear-gradient(135deg, #3e4144 0%, #494a63 48%, #616cb3 100%);
   color: #fff;
 }
 
@@ -384,8 +387,8 @@ body {
 }
 
 .vsn-button.primary {
-  background: #625ba8;
-  border-color: #625ba8;
+  background: #616cb3;
+  border-color: #616cb3;
   color: #fff !important;
 }
 
@@ -395,8 +398,8 @@ body {
 }
 
 .vsn-hero .vsn-button.primary {
-  background: #5cc9d7;
-  border-color: #5cc9d7;
+  background: #5ac6d5;
+  border-color: #5ac6d5;
   color: #303438 !important;
 }
 
@@ -480,7 +483,7 @@ body {
   height: 28px;
   margin-bottom: 10px;
   border-radius: 7px;
-  background: linear-gradient(135deg, #5cc9d726, #625ba81f);
+  background: linear-gradient(135deg, #5ac6d526, #616cb31f);
   color: var(--vsn-accent);
   font-size: 11px;
   font-weight: 750;
@@ -642,7 +645,7 @@ body {
 .vsn-filter-field input:focus,
 .vsn-filter-field select:focus {
   border-color: var(--vsn-accent);
-  box-shadow: 0 0 0 3px #625ba81f;
+  box-shadow: 0 0 0 3px #616cb31f;
 }
 
 .vsn-table-scroll {
@@ -1357,7 +1360,7 @@ body {
 .vsn-brand-badge.warning {
   border-color: #cbc5e8;
   background: #f5f2fc;
-  color: #625ba8;
+  color: #616cb3;
 }
 
 .vsn-brand-badge.critical {
@@ -1448,7 +1451,7 @@ body {
 .vsn-page-wide select:focus,
 .vsn-page-wide textarea:focus {
   border-color: var(--vsn-accent);
-  box-shadow: 0 0 0 3px #625ba81f;
+  box-shadow: 0 0 0 3px #616cb31f;
 }
 
 @media (max-width: 900px) {
