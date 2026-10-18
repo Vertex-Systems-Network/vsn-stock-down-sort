@@ -454,7 +454,7 @@
     "accepted_main_ref": "7f04746deca83f37b565f491cda37f23bd69e717"
   },
   "live": {
-    "status": "verification_required",
+    "status": "accepted",
     "authorized_source_ref": "08402249b2d1134677eb7af6b9665579cb805020",
     "authorization_record": {
       "workflow": "Shopify Production Candidate",
@@ -463,7 +463,7 @@
       "branch": "main",
       "source_ref": "08402249b2d1134677eb7af6b9665579cb805020",
       "version": "stock-down-sort-production-08402249b2d1-6",
-      "candidate_status": "unreleased",
+      "candidate_status": "released",
       "production_worker_health": "passed",
       "billing_contract": "four_plans_10_day_trials",
       "billing_test_mode": false,
@@ -476,8 +476,7 @@
       "Production Worker health",
       "Four-plan billing catalog contract",
       "Explicit Shopify candidate authorization",
-      "Shopify production candidate release",
-      "Signed production merchant smoke"
+      "Shopify production candidate release"
     ],
     "candidate_authorization": {
       "workflow": "Shopify Production Candidate",
@@ -486,7 +485,7 @@
       "branch": "main",
       "source_ref": "08402249b2d1134677eb7af6b9665579cb805020",
       "version": "stock-down-sort-production-08402249b2d1-6",
-      "candidate_status": "unreleased",
+      "candidate_status": "released",
       "production_worker_health": "passed",
       "billing_contract": "four_plans_10_day_trials",
       "billing_test_mode": false,
@@ -824,7 +823,25 @@
         "shopify_review_submission_performed": false
       }
     },
-    "note": "Exact VSN-branded Live candidate is authorized after Production Readiness and Worker deployment. Shopify App Store review submission remains separate and is not performed by this record."
+    "note": "Exact authorized VSN-branded Live version released successfully. Final signed production merchant smoke remains a post-release verification step. Shopify App Store submission was not performed.",
+    "release_record": {
+      "workflow": "Shopify Production Release",
+      "run_number": 6,
+      "run_id": 39169252230,
+      "branch": "main",
+      "control_head_sha": "2b2116a5a110fe9141864dc18458802ca3fb5fb7",
+      "version": "stock-down-sort-production-08402249b2d1-6",
+      "source_ref": "08402249b2d1134677eb7af6b9665579cb805020",
+      "release_step": "passed",
+      "version_released_to_users": true,
+      "released_version_visibility": "passed",
+      "remote_app_name": "VSN | Stock Down Sort",
+      "remote_name_verified_from_cli_output": true,
+      "production_worker_health": "passed",
+      "billing_contract": "four_plans_10_day_trials",
+      "workflow_conclusion": "success",
+      "shopify_review_submission_performed": false
+    }
   },
   "rules": {
     "promotion_order": [
@@ -838,9 +855,9 @@
     "missing_or_failed_evidence_blocks_promotion": true
   },
   "accepted_release": {
-    "production_version": "stock-down-sort-production-a8ed05c71c6e-5",
-    "production_source_ref": "a8ed05c71c6e35542a2a1b75e5cc623991a59468",
-    "production_release_run_id": 39092990088
+    "production_version": "stock-down-sort-production-08402249b2d1-6",
+    "production_source_ref": "08402249b2d1134677eb7af6b9665579cb805020",
+    "production_release_run_id": 39169252230
   },
   "development_promotion_lock": {
     "enabled": true,
