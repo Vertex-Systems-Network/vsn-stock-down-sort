@@ -59,12 +59,13 @@ test("embedded app uses the same branded workspace pattern as VSN Metafields", (
   assert.ok(workspace.includes("vsn-sidebar"));
   assert.ok(workspace.includes("Collapse menu"));
   assert.ok(workspace.includes("Need a hand?"));
+  assert.ok(workspace.includes('src="/vsn-mark.png"'));
   assert.ok(styles.includes(".vsn-hero"));
   assert.ok(styles.includes(".vsn-plan-grid"));
   assert.ok(styles.includes("#3e4144"));
-  assert.ok(styles.includes("#625ba8"));
-  assert.ok(styles.includes("#5cc9d7"));
-  assert.ok(styles.includes("#6488c6"));
+  assert.ok(styles.includes("#616cb3"));
+  assert.ok(styles.includes("#5ac6d5"));
+  assert.ok(styles.includes("#5ea4cd"));
   assert.ok(home.includes("Available first. Sold out last. Automatically."));
   assert.ok(home.includes("vsn-task-grid"));
 });
@@ -131,9 +132,9 @@ test("workspace UX improvements stay inside the app and expose beginner document
   assert.ok(styles.includes(".vsn-workspace.is-collapsed .vsn-nav-tooltip"));
   assert.ok(workspace.includes("/app/documentation"));
 
-  assert.ok(styles.includes("--vsn-accent: #625ba8"));
-  assert.ok(styles.includes("--vsn-accent-teal: #5cc9d7"));
-  assert.ok(styles.includes("--vsn-accent-blue: #6488c6"));
+  assert.ok(styles.includes("--vsn-accent: #616cb3"));
+  assert.ok(styles.includes("--vsn-accent-teal: #5ac6d5"));
+  assert.ok(styles.includes("--vsn-accent-blue: #5ea4cd"));
   assert.ok(styles.includes("--vsn-ink: #3e4144"));
 
   assert.ok(docs.includes("Learn VSN Stock Down Sort from zero."));
