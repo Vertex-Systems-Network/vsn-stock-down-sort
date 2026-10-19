@@ -54,7 +54,9 @@ Avoid the Plans screen as listing media because pricing belongs in designated pr
 
 ## Reviewer instructions
 
-Use a Shopify development store with the **Live app** installed. No external service credentials are required for the core path.
+Use the Shopify review store and installation link supplied with the submission. The app has no separate login, username, password, or external account. The reviewer's authenticated Shopify Admin session is the functional credential and grants full access after installation.
+
+Enter this in the submission's test-credentials field: **Not applicable — there is no app-specific login. Install from the submitted review link while signed in to the Shopify review store; no additional credentials or account setup are required.**
 
 Prepare a manual collection with at least one available product and one sold-out product.
 

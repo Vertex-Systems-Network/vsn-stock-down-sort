@@ -2,7 +2,7 @@
 
 ## Repository readiness
 
-Repository development is prepared for Shopify App Pricing. Shopify emails confirm the Live app was submitted on 2026-10-05 and is in review under reference 138632. An issues notice followed on 2026-10-05 at 23:52 UTC. The email does not include the detailed feedback; inspect it in Partner Dashboard and respond within 14 days. No response or resubmission is verified. This document separates repository evidence from Partner Dashboard / Shopify review actions that cannot be completed from source control.
+The Live app submission under reference 138632 is paused with changes requested. Shopify's 2026-10-19 feedback identifies three requirements: hosted plan selection returned 404 (1.2.1), testing instructions must include test credentials (4.5.4), and those credentials must be functional with full access (4.5.5). The 404 was traced to a non-canonical app handle in the hosted-pricing URL; Production must use the committed Live handle `vsn-stock-down-sort-1`. The app has no separate login, so the reviewer instructions explicitly state that the authenticated Shopify Admin session is the functional credential and no additional account is required.
 
 Canonical records:
 
