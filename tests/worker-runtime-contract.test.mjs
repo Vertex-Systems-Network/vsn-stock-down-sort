@@ -66,6 +66,7 @@ test("Wrangler environments are isolated and declare required secrets", () => {
   assert.equal(staging.vars.SHOPIFY_BILLING_MODE, "manual_legacy");
   assert.equal(staging.vars.SHOPIFY_PARTNER_ORG_ID, undefined);
   assert.equal(staging.vars.SHOPIFY_APP_GID, undefined);
+  assert.equal(staging.vars.SHOPIFY_APP_HANDLE, undefined);
   assert.ok(
     !staging.secrets.required.includes("SHOPIFY_PARTNER_API_ACCESS_TOKEN"),
   );
@@ -87,6 +88,7 @@ test("Wrangler environments are isolated and declare required secrets", () => {
     production.vars.SHOPIFY_APP_GID,
     "gid://shopify/App/405802811393",
   );
+  assert.equal(production.vars.SHOPIFY_APP_HANDLE, "vsn-stock-down-sort-1");
   assert.ok(
     production.secrets.required.includes("SHOPIFY_PARTNER_API_ACCESS_TOKEN"),
   );

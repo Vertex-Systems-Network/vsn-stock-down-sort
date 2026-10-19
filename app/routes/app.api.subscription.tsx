@@ -112,8 +112,7 @@ export async function action({ request }: ActionFunctionArgs) {
           );
         }
 
-        const confirmationUrl = await getShopifyAppPricingPlanSelectionUrl(
-          admin,
+        const confirmationUrl = getShopifyAppPricingPlanSelectionUrl(
           session.shop,
         );
 
@@ -159,10 +158,7 @@ export async function action({ request }: ActionFunctionArgs) {
             ok: false,
             error:
               "Shopify App Pricing subscriptions are managed from Shopify's hosted pricing experience.",
-            confirmationUrl: await getShopifyAppPricingPlanSelectionUrl(
-              admin,
-              session.shop,
-            ),
+            confirmationUrl: getShopifyAppPricingPlanSelectionUrl(session.shop),
           },
           { status: 409 },
         );

@@ -65,17 +65,6 @@ type ShopIdPayload = {
   errors?: Array<{ message?: string }>;
 };
 
-type AppHandlePayload = {
-  data?: {
-    currentAppInstallation?: {
-      app?: {
-        handle?: string | null;
-      } | null;
-    } | null;
-  };
-  errors?: Array<{ message?: string }>;
-};
-
 function firstGraphqlError(payload: { errors?: Array<{ message?: string }> }) {
   return payload.errors?.find((error) => error.message)?.message;
 }
@@ -103,11 +92,13 @@ function requireAppPricingConfig() {
   const orgId = process.env.SHOPIFY_PARTNER_ORG_ID?.trim();
   const accessToken = process.env.SHOPIFY_PARTNER_API_ACCESS_TOKEN?.trim();
   const appId = process.env.SHOPIFY_APP_GID?.trim();
+  const appHandle = process.env.SHOPIFY_APP_HANDLE?.trim();
 
   const missing = [
     !orgId ? "SHOPIFY_PARTNER_ORG_ID" : null,
     !accessToken ? "SHOPIFY_PARTNER_API_ACCESS_TOKEN" : null,
     !appId ? "SHOPIFY_APP_GID" : null,
+    !appHandle ? "SHOPIFY_APP_HANDLE" : null,
   ].filter(Boolean);
 
   if (missing.length) {
@@ -120,7 +111,16 @@ function requireAppPricingConfig() {
     throw new Error("SHOPIFY_APP_GID must be a Shopify App GID.");
   }
 
-  return { orgId: orgId!, accessToken: accessToken!, appId: appId! };
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(appHandle!)) {
+    throw new Error("SHOPIFY_APP_HANDLE must be a valid Shopify app handle.");
+  }
+
+  return {
+    orgId: orgId!,
+    accessToken: accessToken!,
+    appId: appId!,
+    appHandle: appHandle!,
+  };
 }
 
 async function getShopId(admin: AdminClient) {
@@ -278,32 +278,10 @@ function shopAdminStoreSlug(shop: string) {
   return slug;
 }
 
-export async function getShopifyAppPricingPlanSelectionUrl(
-  admin: AdminClient,
-  shop: string,
-) {
-  const response = await admin.graphql(`
-    #graphql
-    query StockDownSortCurrentAppHandleForPricing {
-      currentAppInstallation {
-        app {
-          handle
-        }
-      }
-    }
-  `);
-
-  const payload = (await response.json()) as AppHandlePayload;
-  const error = firstGraphqlError(payload);
-  if (error) throw new Error(error);
-
-  const handle = payload.data?.currentAppInstallation?.app?.handle?.trim();
-  if (!handle) {
-    throw new Error("Shopify did not return the current app handle.");
-  }
-
+export function getShopifyAppPricingPlanSelectionUrl(shop: string) {
+  const { appHandle } = requireAppPricingConfig();
   const storeSlug = shopAdminStoreSlug(shop);
   return `https://admin.shopify.com/store/${encodeURIComponent(
     storeSlug,
-  )}/charges/${encodeURIComponent(handle)}/pricing_plans`;
+  )}/charges/${encodeURIComponent(appHandle)}/pricing_plans`;
 }
