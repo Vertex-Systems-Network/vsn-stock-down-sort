@@ -46,6 +46,7 @@ test("Partner API Active Subscription integration fails closed and resolves cata
     "SHOPIFY_PARTNER_ORG_ID",
     "SHOPIFY_PARTNER_API_ACCESS_TOKEN",
     "SHOPIFY_APP_GID",
+    "SHOPIFY_APP_HANDLE",
     "X-Shopify-Access-Token",
     "Shopify Partner API activeSubscription request failed",
     "resolveShopifyAppPricingPlan",
@@ -55,6 +56,8 @@ test("Partner API Active Subscription integration fails closed and resolves cata
   }
   assert.ok(source.includes('if (!response.ok)'));
   assert.ok(source.includes('throw new Error'));
+  assert.ok(source.includes('encodeURIComponent(appHandle)'));
+  assert.equal(source.includes("StockDownSortCurrentAppHandleForPricing"), false);
   assert.match(source, /candidate\.id === item\.handle/);
   assert.match(source, /effectiveAmount !== 0 && effectiveAmount !== plan\.amount/);
   assert.match(source, /amount: plan\.amount/);
@@ -99,6 +102,7 @@ test("billing modes are isolated across Staging and Live", () => {
   assert.equal(staging.vars.SHOPIFY_BILLING_TEST_MODE, "true");
   assert.equal(staging.vars.SHOPIFY_PARTNER_ORG_ID, undefined);
   assert.equal(staging.vars.SHOPIFY_APP_GID, undefined);
+  assert.equal(staging.vars.SHOPIFY_APP_HANDLE, undefined);
   assert.ok(
     !staging.secrets.required.includes("SHOPIFY_PARTNER_API_ACCESS_TOKEN"),
   );
@@ -109,6 +113,11 @@ test("billing modes are isolated across Staging and Live", () => {
   assert.equal(
     production.vars.SHOPIFY_APP_GID,
     "gid://shopify/App/405802811393",
+  );
+  assert.equal(production.vars.SHOPIFY_APP_HANDLE, "vsn-stock-down-sort-1");
+  assert.match(
+    read("shopify.app.production.toml"),
+    /^handle = "vsn-stock-down-sort-1"$/m,
   );
   assert.ok(
     production.secrets.required.includes("SHOPIFY_PARTNER_API_ACCESS_TOKEN"),

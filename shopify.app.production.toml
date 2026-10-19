@@ -4,6 +4,7 @@
 # The production Worker URL is fixed and must not be changed by local development.
 
 client_id = "2d152d80cd0b6c50adbc96ad9b343e5a"
+handle = "vsn-stock-down-sort-1"
 application_url = "https://vsn-stock-down-sort-production.vertexsystemsnetwork.workers.dev"
 embedded = true
 name = "VSN | Stock Down Sort"

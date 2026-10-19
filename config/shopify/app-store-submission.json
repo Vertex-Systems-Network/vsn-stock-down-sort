@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "submitted_review_feedback_pending",
+  "status": "review_changes_requested_fix_in_progress",
   "pricing_method": "shopify_app_pricing",
   "default_billing_frequency": "monthly",
   "primary_language": "English",
@@ -101,8 +101,8 @@
     },
     {
       "id": "submit_for_review",
-      "status": "submitted_2026_10_05_review_feedback_pending",
-      "requirement": "Existing Live app submission confirmed by Shopify email; inspect detailed Partner Dashboard feedback and respond within 14 days of 2026-10-05. Do not resubmit without owner approval."
+      "status": "paused_2026_10_19_changes_requested",
+      "requirement": "Deploy and verify the canonical Live app handle fix, add explicit no-separate-login testing credentials, then respond to requirements 1.2.1, 4.5.4, and 4.5.5 before resubmission."
     },
     {
       "id": "final_merchant_smoke",
@@ -143,9 +143,15 @@
     "app_name": "VSN | Stock Down Sort",
     "submission_confirmation_utc": "2026-10-05T22:21:16Z",
     "issues_notice_utc": "2026-10-05T23:52:14Z",
-    "email_status": "In review",
-    "feedback_details": "pending_partner_dashboard_verification",
-    "response_status": "not_verified",
+    "email_status": "Paused — Fix requirement issues",
+    "latest_issues_notice_utc": "2026-10-19T17:22:00Z",
+    "feedback_details": [
+      "1.2.1: Shopify-hosted plan selection returned 404 during reviewer subscription testing.",
+      "4.5.4: Include test credentials in testing instructions.",
+      "4.5.5: Ensure functional test credentials provide full app access."
+    ],
+    "root_cause": "The pricing URL used a dynamically returned handle instead of the canonical Live app handle vsn-stock-down-sort-1.",
+    "response_status": "repository_fix_prepared_pending_live_release_and_reviewer_response",
     "resubmission_authorized": false
   }
 }
