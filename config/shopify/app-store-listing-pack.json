@@ -90,7 +90,8 @@
     ]
   },
   "reviewer_instructions": {
-    "test_store_requirement": "Use a Shopify development store with the Live app installed. No external service credentials are required for the core review path.",
+    "test_store_requirement": "Use the Shopify review store and installation link supplied with the submission. The app has no separate login, username, password, or external account: the reviewer's Shopify Admin session is the functional credential and grants full access after installation.",
+    "test_credentials": "Not applicable — there is no app-specific login. Install from the submitted review link while signed in to the Shopify review store; no additional credentials or account setup are required.",
     "test_data_requirement": "Use or create a manual collection containing at least one available product and one sold-out product. A restockable product is helpful for re-sort verification.",
     "steps": [
       "Install or open VSN | Stock Down Sort and confirm the app redirects into the embedded app UI without a web error.",
