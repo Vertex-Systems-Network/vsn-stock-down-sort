@@ -25,7 +25,7 @@
     }
   },
   "staging": {
-    "status": "accepted",
+    "status": "verification_required",
     "required_checks": [
       "Staging runtime health",
       "Staging queue/DLQ readiness",
@@ -33,16 +33,16 @@
       "Staging Shopify subscription read",
       "Four-plan billing catalog contract"
     ],
-    "deployed_source_ref": "df6f7335a16af4f01fd3a0f52514b2a8cd683333",
+    "deployed_source_ref": "1750c3db1494431828dad981d9a0cdfebfe67c57",
     "deployment_record": {
       "workflow": "Cloudflare Staging Deploy",
-      "run_number": 31,
-      "run_id": 39357319621,
+      "run_number": 32,
+      "run_id": 39359690260,
       "branch": "development",
-      "control_head_sha": "01a601a69cf80690f0b5e14df36e9c74ee1c00a3",
-      "source_ref": "df6f7335a16af4f01fd3a0f52514b2a8cd683333",
+      "control_head_sha": "cf5fee65492c55d75001fed32c2a6e4ffebb6eda",
+      "source_ref": "1750c3db1494431828dad981d9a0cdfebfe67c57",
       "worker_url": "https://vsn-stock-down-sort-staging.vertexsystemsnetwork.workers.dev",
-      "worker_version_id": "e8457cdd-ca4e-4003-b165-06f4d587ea94",
+      "worker_version_id": "f8c22922-0edb-433d-954d-bfb8fce2f1e7",
       "database_provider": "postgresql",
       "prisma_migrations": "passed",
       "queue": "vsn-stock-down-sort-staging-sort-jobs",
@@ -50,21 +50,21 @@
       "runtime_health": "passed",
       "queue_readiness": "passed",
       "billing_contract": "four_plans_10_day_trials",
-      "shopify_acceptance": "passed"
+      "shopify_acceptance": "pending_staging_runtime_acceptance"
     },
     "shopify_release_record": {
       "workflow": "Shopify Staging Release",
-      "run_number": 22,
-      "run_id": 39357897565,
+      "run_number": 23,
+      "run_id": 39360104194,
       "branch": "development",
-      "control_head_sha": "01a601a69cf80690f0b5e14df36e9c74ee1c00a3",
-      "source_ref": "df6f7335a16af4f01fd3a0f52514b2a8cd683333",
-      "version": "stock-down-sort-staging-df6f7335a16a-21",
+      "control_head_sha": "cf5fee65492c55d75001fed32c2a6e4ffebb6eda",
+      "source_ref": "1750c3db1494431828dad981d9a0cdfebfe67c57",
+      "version": "stock-down-sort-staging-1750c3db1494-22",
       "status": "released",
       "local_and_live_configs_untouched": true,
-      "version_run_id": 39357777737
+      "version_run_id": 39360030135
     },
-    "note": "Exact PR #292 source (original VSN design with Polaris fields, React 19, Admin API plan resolution) deployed and released to isolated Staging; signed Shopify runtime acceptance passed. Live remains gated by reviewed main promotion.",
+    "note": "Exact Cloud Dev-accepted PR #296 source (hosted pricing URL uses only the canonical Live app handle, on top of PR #292) deployed and released to isolated Staging. Signed Shopify runtime acceptance remains required; Live untouched.",
     "previous_acceptance": {
       "status": "accepted",
       "required_checks": [
@@ -410,6 +410,7 @@
     },
     "prior_accepted_snapshot": {
     "prior_accepted_snapshot": {
+    "prior_accepted_snapshot": {
       "accepted_source_ref": "7be9647dd4aed44e24b6f2e93fa97b9229b152ea",
       "accepted_at": "2026-10-18T17:07:47Z",
       "accepted_control_head_sha": "8ee0c151d0e97f935764e3c30efc003376d6d2c9",
@@ -540,6 +541,7 @@
       "accepted_on_branch": "development",
       "note": "Signed Shopify Staging runtime acceptance passed for PR #292 (original VSN design with Polaris fields, React 19, Admin API plan resolution). Health, queue, four-plan billing contract, Admin GraphQL, stored sessions, and the active Unlimited subscription were verified.",
       "run_id": 39358429339
+    }
     }
   },
   "live": {
