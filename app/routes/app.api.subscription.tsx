@@ -7,7 +7,6 @@ import {
   getAnyActiveSubscription,
   getCurrentSubscriptionPlan,
   describeShopifyBillingError,
-  getCurrentAppHandle,
   getEmbeddedAdminBillingReturnUrl,
   getShopifyBillingErrorDiagnostic,
 } from "../services/billing.server";
@@ -25,15 +24,6 @@ function isManagedPricingError(error: unknown) {
   return /shopify app pricing|managed pricing/i.test(message);
 }
 
-async function hostedPricingUrl(
-  admin: Parameters<typeof getCurrentAppHandle>[0],
-  shop: string,
-) {
-  const handle = process.env.SHOPIFY_APP_HANDLE?.trim()
-    ? undefined
-    : await getCurrentAppHandle(admin);
-  return getShopifyAppPricingPlanSelectionUrl(shop, handle);
-}
 
 function isPlanId(value: string): value is PlanId {
   return value === "starter" || value === "growth" || value === "pro" || value === "unlimited";
@@ -130,7 +120,7 @@ export async function action({ request }: ActionFunctionArgs) {
           );
         }
 
-        const confirmationUrl = await hostedPricingUrl(admin, session.shop);
+        const confirmationUrl = getShopifyAppPricingPlanSelectionUrl(session.shop);
 
         return Response.json({
           ok: true,
@@ -153,7 +143,7 @@ export async function action({ request }: ActionFunctionArgs) {
 
         return Response.json({
           ok: true,
-          confirmationUrl: await hostedPricingUrl(admin, session.shop),
+          confirmationUrl: getShopifyAppPricingPlanSelectionUrl(session.shop),
           planId: requestedPlanId,
           billingMethod: "shopify_app_pricing",
         });
@@ -182,7 +172,7 @@ export async function action({ request }: ActionFunctionArgs) {
             ok: false,
             error:
               "Shopify App Pricing subscriptions are managed from Shopify's hosted pricing experience.",
-            confirmationUrl: await hostedPricingUrl(admin, session.shop),
+            confirmationUrl: getShopifyAppPricingPlanSelectionUrl(session.shop),
           },
           { status: 409 },
         );
