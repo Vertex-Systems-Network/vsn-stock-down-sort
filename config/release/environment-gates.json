@@ -64,7 +64,7 @@
       "local_and_live_configs_untouched": true,
       "version_run_id": 39360030135
     },
-    "note": "Exact PR #296 source (hosted pricing URL uses only the canonical Live app handle, on top of PR #292) deployed and released to isolated Staging; signed Shopify runtime acceptance passed. Live remains gated by reviewed main promotion.",
+    "note": "Signed Staging acceptance for exact source 1750c3db1494431828dad981d9a0cdfebfe67c57 is recorded on reviewed main promotion ddde99c3eee06f0e059493dd2e87ee4f99141d77. Live production preparation may proceed through the required gates.",
     "previous_acceptance": {
       "status": "accepted",
       "required_checks": [
@@ -546,7 +546,7 @@
     "accepted_source_ref": "1750c3db1494431828dad981d9a0cdfebfe67c57",
     "accepted_at": "2026-10-20T02:43:26Z",
     "accepted_control_head_sha": "a5a8f85e08da1ffc39073bed8e75411827ba5a93",
-    "accepted_on_branch": "development",
+    "accepted_on_branch": "main",
     "runtime_acceptance_record": {
       "workflow": "Staging Runtime Acceptance",
       "run_number": 28,
@@ -585,7 +585,8 @@
       "accepted_on_branch": "development",
       "note": "Signed Shopify Staging runtime acceptance passed for PR #296 (canonical-handle hosted pricing URL on top of PR #292). Health, queue, four-plan billing contract, Admin GraphQL, stored sessions, and the active Unlimited subscription were verified.",
       "run_id": 39360433035
-    }
+    },
+    "accepted_main_ref": "ddde99c3eee06f0e059493dd2e87ee4f99141d77"
   },
   "live": {
     "status": "accepted",
