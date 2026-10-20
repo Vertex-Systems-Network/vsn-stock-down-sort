@@ -88,6 +88,16 @@ export function isShopifyAppPricingMode() {
   return getShopifyBillingMode() === "shopify_app_pricing";
 }
 
+// The Partner API read is optional: when its credentials are not configured,
+// the plan is read from the Admin API's currentAppInstallation instead.
+export function isPartnerApiConfigured() {
+  return Boolean(
+    process.env.SHOPIFY_PARTNER_ORG_ID?.trim() &&
+      process.env.SHOPIFY_PARTNER_API_ACCESS_TOKEN?.trim() &&
+      process.env.SHOPIFY_APP_GID?.trim(),
+  );
+}
+
 function requireAppPricingConfig() {
   const orgId = process.env.SHOPIFY_PARTNER_ORG_ID?.trim();
   const accessToken = process.env.SHOPIFY_PARTNER_API_ACCESS_TOKEN?.trim();
@@ -192,7 +202,7 @@ export function resolveShopifyAppPricingPlan(
 export async function getShopifyAppPricingSubscription(
   admin: AdminClient,
 ): Promise<ShopifyAppPricingSubscription | null> {
-  if (!isShopifyAppPricingMode()) return null;
+  if (!isShopifyAppPricingMode() || !isPartnerApiConfigured()) return null;
 
   const { orgId, accessToken, appId } = requireAppPricingConfig();
   const shopId = await getShopId(admin);
@@ -278,8 +288,16 @@ function shopAdminStoreSlug(shop: string) {
   return slug;
 }
 
-export function getShopifyAppPricingPlanSelectionUrl(shop: string) {
-  const { appHandle } = requireAppPricingConfig();
+// Shopify's hosted plan selection page. The handle comes from
+// SHOPIFY_APP_HANDLE or, when given, from the Admin API.
+export function getShopifyAppPricingPlanSelectionUrl(
+  shop: string,
+  handle?: string,
+) {
+  const appHandle = handle?.trim() || process.env.SHOPIFY_APP_HANDLE?.trim();
+  if (!appHandle || !/^[a-z0-9][a-z0-9-]*$/.test(appHandle)) {
+    throw new Error("SHOPIFY_APP_HANDLE must be a valid Shopify app handle.");
+  }
   const storeSlug = shopAdminStoreSlug(shop);
   return `https://admin.shopify.com/store/${encodeURIComponent(
     storeSlug,

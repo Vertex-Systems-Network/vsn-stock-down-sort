@@ -7,6 +7,7 @@ import {
   getAnyActiveSubscription,
   getCurrentSubscriptionPlan,
   describeShopifyBillingError,
+  getCurrentAppHandle,
   getEmbeddedAdminBillingReturnUrl,
   getShopifyBillingErrorDiagnostic,
 } from "../services/billing.server";
@@ -16,6 +17,23 @@ import {
   getShopifyBillingMode,
   isShopifyAppPricingMode,
 } from "../services/shopify-app-pricing.server";
+
+// Apps on Shopify App Pricing cannot create charges with the Billing API;
+// Shopify rejects them and merchants choose plans on the hosted page instead.
+function isManagedPricingError(error: unknown) {
+  const message = error instanceof Error ? error.message : String(error ?? "");
+  return /shopify app pricing|managed pricing/i.test(message);
+}
+
+async function hostedPricingUrl(
+  admin: Parameters<typeof getCurrentAppHandle>[0],
+  shop: string,
+) {
+  const handle = process.env.SHOPIFY_APP_HANDLE?.trim()
+    ? undefined
+    : await getCurrentAppHandle(admin);
+  return getShopifyAppPricingPlanSelectionUrl(shop, handle);
+}
 
 function isPlanId(value: string): value is PlanId {
   return value === "starter" || value === "growth" || value === "pro" || value === "unlimited";
@@ -112,9 +130,7 @@ export async function action({ request }: ActionFunctionArgs) {
           );
         }
 
-        const confirmationUrl = getShopifyAppPricingPlanSelectionUrl(
-          session.shop,
-        );
+        const confirmationUrl = await hostedPricingUrl(admin, session.shop);
 
         return Response.json({
           ok: true,
@@ -129,11 +145,19 @@ export async function action({ request }: ActionFunctionArgs) {
         session.shop,
       );
 
-      const result = await createSubscription(
-        admin,
-        requestedPlanId,
-        returnUrl,
-      );
+      let result: Awaited<ReturnType<typeof createSubscription>>;
+      try {
+        result = await createSubscription(admin, requestedPlanId, returnUrl);
+      } catch (error) {
+        if (!isManagedPricingError(error)) throw error;
+
+        return Response.json({
+          ok: true,
+          confirmationUrl: await hostedPricingUrl(admin, session.shop),
+          planId: requestedPlanId,
+          billingMethod: "shopify_app_pricing",
+        });
+      }
 
       const confirmation = new URL(result.confirmationUrl);
       console.info("[billing] subscription confirmation created", {
@@ -158,7 +182,7 @@ export async function action({ request }: ActionFunctionArgs) {
             ok: false,
             error:
               "Shopify App Pricing subscriptions are managed from Shopify's hosted pricing experience.",
-            confirmationUrl: getShopifyAppPricingPlanSelectionUrl(session.shop),
+            confirmationUrl: await hostedPricingUrl(admin, session.shop),
           },
           { status: 409 },
         );

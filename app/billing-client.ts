@@ -7,6 +7,7 @@ export type BillingSubmitResult = {
   cancelled?: boolean;
   planId?: string;
   confirmationUrl?: string;
+  billingMethod?: string;
   error?: string;
 };
 

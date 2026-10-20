@@ -125,15 +125,13 @@ test("workspace UX improvements stay inside the app and expose beginner document
   assert.equal(home.includes("vsn-collection-toggle"), false);
   assert.ok(home.includes('className="vsn-collections-table"'));
   assert.ok(home.includes('className="vsn-row-actions"'));
-  assert.ok(home.includes('className="vsn-row-action primary"'));
-  assert.ok(home.includes('className="vsn-row-action toggle"'));
+  assert.ok(home.includes('<s-button'));
   assert.ok(home.includes('onClick={() => runAction("enable", collection.id)}'));
   assert.ok(home.includes('runAction("disable", collection.id, false)'));
   assert.equal(home.includes("<s-button-group>"), false);
   assert.ok(home.includes("Enable all collections"));
   assert.ok(home.includes("Disable all collections"));
   assert.equal(home.includes('slot="primary-action"'), false);
-  assert.equal(home.includes('slot="secondary-actions"'), false);
 
   assert.ok(workspace.includes("vsn-nav-tooltip"));
   assert.ok(styles.includes(".vsn-workspace.is-collapsed .vsn-nav-tooltip"));
@@ -153,7 +151,7 @@ test("workspace UX improvements stay inside the app and expose beginner document
 
   assert.ok(plans.includes("ALL_IMPLEMENTED_FEATURES"));
   assert.ok(plans.includes("Everything in "));
-  assert.ok(plans.includes("vsn-feature-check"));
+  assert.ok(plans.includes("<s-table"));
   assert.equal(plans.includes("features.slice(1, 7)"), false);
 });
 
@@ -170,8 +168,8 @@ test("collection table renders visible branded row actions instead of shadow but
   const styles = read("app/styles/workspace.css");
 
   assert.ok(home.includes("<table className=\"vsn-collections-table\">"));
-  assert.ok(home.includes(">Enable</button>") || home.includes('"Enable"'));
-  assert.ok(home.includes(">Disable</button>") || home.includes('"Disable"'));
+  assert.match(home, /\n\s+Enable\n\s+<\/s-button>/);
+  assert.match(home, /\n\s+Disable\n\s+<\/s-button>/);
   assert.ok(home.includes("Sort now"));
   assert.ok(home.includes("Rules"));
   assert.ok(home.includes("vsn-status-badge"));
@@ -180,7 +178,7 @@ test("collection table renders visible branded row actions instead of shadow but
 });
 
 
-test("all app screens use the shared Vertex page and control system", () => {
+test("all app screens use the shared Polaris page and control system", () => {
   const styles = read("app/styles/workspace.css");
   const brandUi = read("app/components/BrandUi.tsx");
   const routes = [
@@ -201,17 +199,18 @@ test("all app screens use the shared Vertex page and control system", () => {
   assert.ok(brandUi.includes("export function BrandNotice"));
   assert.ok(brandUi.includes("export function BrandButton"));
   assert.ok(styles.includes("Global Vertex UI system: shared by every app screen"));
-  assert.ok(styles.includes(".vsn-route-heading"));
-  assert.ok(styles.includes(".vsn-brand-badge"));
-  assert.ok(styles.includes(".vsn-brand-notice"));
   assert.ok(styles.includes(".vsn-page-wide"));
+  // Shared components render Shopify Polaris web components.
+  assert.ok(brandUi.includes('<s-page inlineSize="large"'));
+  assert.ok(brandUi.includes("<s-banner"));
+  assert.ok(brandUi.includes("<s-badge"));
+  assert.ok(brandUi.includes("<s-button"));
 
   for (const routePath of routes) {
     const route = read(routePath);
-    assert.equal(route.includes("<s-page"), false, routePath + " must not use capped s-page");
-    assert.equal(route.includes("<s-button"), false, routePath + " must not use default s-button");
-    assert.equal(route.includes("<s-badge"), false, routePath + " must not use default s-badge");
-    assert.equal(route.includes("<s-banner"), false, routePath + " must not use default s-banner");
+    assert.equal(route.includes("<s-page"), false, routePath + " must use PageShell instead of a capped s-page");
+    assert.equal(route.includes("<button"), false, routePath + " must use Polaris s-button");
+    assert.equal(route.includes('className="vsn-notice'), false, routePath + " must use Polaris s-banner");
     assert.ok(
       route.includes("<PageShell") || route.includes('className="vsn-page-wide"'),
       routePath + " must use the shared wide page shell",

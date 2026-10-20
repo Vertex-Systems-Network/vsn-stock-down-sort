@@ -604,6 +604,7 @@ body {
 .vsn-collection-filters {
   display: grid;
   grid-template-columns: minmax(260px, 2fr) minmax(180px, 1fr);
+  align-items: end;
   gap: 12px;
   padding: 14px;
   border-bottom: 1px solid #e2e5ed;
@@ -844,16 +845,26 @@ body {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 20px;
-  border: 1px solid var(--vsn-border);
   border-radius: 14px;
-  background: #fff;
+  transition: box-shadow 160ms ease, transform 160ms ease;
+}
+
+/* Plan cards are Polaris sections; the wrapper only adds emphasis. */
+.vsn-plan > s-section {
+  flex: 1;
+}
+
+.vsn-plan:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px #3e41441a;
+}
+
+.vsn-plan.current {
+  box-shadow: 0 0 0 2px #29845a;
 }
 
 .vsn-plan.featured {
-  border-color: #b8b2dd;
-  background: #f7f6fc;
-  box-shadow: 0 0 0 2px #ebe9f7 inset;
+  box-shadow: 0 0 0 2px var(--vsn-accent);
 }
 
 .vsn-plan-label {
@@ -1468,4 +1479,12 @@ body {
   .vsn-route-heading {
     margin-bottom: 14px;
   }
+}
+
+/* Polaris row actions in the collections table stay on one wrapping line. */
+.vsn-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
 }

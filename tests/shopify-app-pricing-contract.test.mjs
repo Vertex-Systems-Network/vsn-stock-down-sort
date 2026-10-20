@@ -70,7 +70,10 @@ test("unified subscription truth prefers App Pricing and preserves Billing API f
   assert.ok(billing.includes('source: "shopify_app_pricing" as const'));
   assert.ok(billing.includes("getCurrentManualSubscription"));
   assert.ok(billing.includes("const managed = await getShopifyAppPricingSubscription(admin)"));
-  assert.ok(billing.indexOf("const managed = await getShopifyAppPricingSubscription(admin)") < billing.indexOf("const subscription = await getCurrentManualSubscription(admin)"));
+  assert.ok(billing.indexOf("const managed = await getShopifyAppPricingSubscription(admin)") < billing.indexOf("await getCurrentManualSubscription(admin)"));
+  // Admin API activeSubscriptions is the primary plan source; Partner API is optional.
+  assert.ok(billing.includes("partnerDevelopment"));
+  assert.ok(read("app/services/shopify-app-pricing.server.ts").includes("!isPartnerApiConfigured()"));
 });
 
 test("new subscriptions use Shopify hosted pricing when App Pricing mode is enabled", () => {
@@ -80,9 +83,10 @@ test("new subscriptions use Shopify hosted pricing when App Pricing mode is enab
   assert.ok(route.includes('"shopify_app_pricing"'));
   assert.ok(route.includes("Migrate that subscription to Shopify App Pricing before changing plans."));
   assert.ok(route.includes("createSubscription("));
+  assert.ok(route.includes("isManagedPricingError"));
   assert.ok(
     route.indexOf("if (isShopifyAppPricingMode())") <
-      route.indexOf("const result = await createSubscription("),
+      route.indexOf("result = await createSubscription("),
   );
 });
 

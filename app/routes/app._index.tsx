@@ -394,9 +394,9 @@ export default function AppIndex() {
         title="Keep available products where shoppers see them first."
         description="Automate collection order, protect priority products, and keep merchandising aligned with live inventory."
       >
-        <Link className="vsn-button" to="/app/support">
-          Need help? ↗
-        </Link>
+        <s-button href="/app/support" icon="question-circle">
+          Need help?
+        </s-button>
       </PageIntro>
 
       <div className="vsn-hero">
@@ -409,29 +409,24 @@ export default function AppIndex() {
             inventory changes.
           </p>
           <div className="vsn-hero-actions">
-            <button
-              className="vsn-button primary"
-              type="button"
+            <s-button
+              variant="primary"
               onClick={() => runAction("enableAll")}
               disabled={busy}
+              loading={busy && submittedIntent === "enableAll"}
             >
-              {busy && submittedIntent === "enableAll"
-                ? "Enabling collections…"
-                : "Enable all collections"}
-            </button>
-            <button
-              className="vsn-button"
-              type="button"
+              Enable all collections
+            </s-button>
+            <s-button
               onClick={() => runAction("disableAll")}
               disabled={busy || enabledCount === 0}
+              loading={busy && submittedIntent === "disableAll"}
             >
-              {busy && submittedIntent === "disableAll"
-                ? "Disabling collections…"
-                : "Disable all collections"}
-            </button>
-            <Link className="vsn-button" to="/app/automation">
-              Configure automation ↗
-            </Link>
+              Disable all collections
+            </s-button>
+            <s-button href="/app/automation" variant="tertiary">
+              Configure automation
+            </s-button>
           </div>
         </div>
 
@@ -531,30 +526,29 @@ export default function AppIndex() {
       <div id="collections-table" />
       <section className="vsn-collection-table-card" aria-busy={busy}>
         <div className="vsn-collection-filters">
-          <label className="vsn-filter-field">
-            <span>Search collections</span>
-            <input
-              type="search"
-              placeholder="Search collections"
-              value={query}
-              onChange={(event) => setQuery(event.currentTarget.value)}
-            />
-          </label>
+          <s-search-field
+            label="Search collections"
+            placeholder="Search collections"
+            value={query}
+            onInput={(event) =>
+              setQuery(event.currentTarget.value)
+            }
+          />
 
-          <label className="vsn-filter-field">
-            <span>Status</span>
-            <select
-              value={statusFilter}
-              onChange={(event) =>
-                setStatusFilter(event.currentTarget.value as StatusFilter)
-              }
-            >
-              <option value="all">All statuses</option>
-              <option value="enabled">Enabled</option>
-              <option value="disabled">Disabled</option>
-              <option value="attention">Needs attention</option>
-            </select>
-          </label>
+          <s-select
+            label="Status"
+            value={statusFilter}
+            onChange={(event) =>
+              setStatusFilter(
+                event.currentTarget.value as StatusFilter,
+              )
+            }
+          >
+            <s-option value="all">All statuses</s-option>
+            <s-option value="enabled">Enabled</s-option>
+            <s-option value="disabled">Disabled</s-option>
+            <s-option value="attention">Needs attention</s-option>
+          </s-select>
         </div>
 
         <div className="vsn-table-scroll">
@@ -609,60 +603,52 @@ export default function AppIndex() {
                     <td>
                       <div className="vsn-row-actions">
                         {enabled ? (
-                          <button
-                            className="vsn-row-action toggle"
-                            type="button"
+                          <s-button
+                            variant="secondary"
                             onClick={() =>
                               runAction("disable", collection.id, false)
                             }
                             disabled={busy}
+                            loading={rowBusy && submittedIntent === "disable"}
                           >
-                            {rowBusy && submittedIntent === "disable"
-                              ? "Disabling…"
-                              : "Disable"}
-                          </button>
+                            Disable
+                          </s-button>
                         ) : (
-                          <button
-                            className="vsn-row-action primary"
-                            type="button"
+                          <s-button
+                            variant="primary"
                             onClick={() => runAction("enable", collection.id)}
                             disabled={busy}
+                            loading={rowBusy && submittedIntent === "enable"}
                           >
-                            {rowBusy && submittedIntent === "enable"
-                              ? "Enabling…"
-                              : "Enable"}
-                          </button>
+                            Enable
+                          </s-button>
                         )}
 
                         {enabled ? (
-                          <button
-                            className="vsn-row-action"
-                            type="button"
+                          <s-button
                             onClick={() => runAction("sort", collection.id)}
                             disabled={busy}
+                            loading={rowBusy && submittedIntent === "sort"}
                           >
-                            {rowBusy && submittedIntent === "sort"
-                              ? "Sorting…"
-                              : "Sort now"}
-                          </button>
+                            Sort now
+                          </s-button>
                         ) : null}
 
                         {enabled && collection.setting?.previousSortOrder ? (
-                          <button
-                            className="vsn-row-action ghost"
-                            type="button"
+                          <s-button
+                            variant="tertiary"
+                            tone="critical"
                             onClick={() =>
                               runAction("disable", collection.id, true)
                             }
                             disabled={busy}
                           >
                             Disable & restore
-                          </button>
+                          </s-button>
                         ) : null}
 
-                        <button
-                          className="vsn-row-action"
-                          type="button"
+                        <s-button
+                          variant="tertiary"
                           onClick={() =>
                             setEditingCollectionId(
                               editingCollectionId === collection.id
@@ -675,7 +661,7 @@ export default function AppIndex() {
                           {editingCollectionId === collection.id
                             ? "Close rules"
                             : "Rules"}
-                        </button>
+                        </s-button>
                       </div>
                     </td>
                   </tr>

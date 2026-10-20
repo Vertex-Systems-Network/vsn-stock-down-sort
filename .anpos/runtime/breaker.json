@@ -1,0 +1,7 @@
+{
+  "ab81880fa347f1b4": {
+    "count": 1,
+    "command": "node --test tests/*.test.mjs 2>&1 | grep -E \"^# (pass|fail)\" && git add -A && git stash -q && git checkout -q -B claude/cool-wright-qm3vi8 origin/development && git stash pop -q && git status --short && git commit -qm \"feat: Polaris UI, React 19 and Admin API plan resolution\n\n- Upgrade React to 19 s",
+    "last_failure_at": "2026-10-20T00:42:08+00:00"
+  }
+}
