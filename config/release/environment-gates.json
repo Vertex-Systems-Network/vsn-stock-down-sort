@@ -740,6 +740,31 @@
   },
   "cloud_dev": {
     "status": "accepted",
+    "accepted_source_ref": "937db7aaef482945a1612da0b38bf691f6ab00f0",
+    "accepted_at": "2026-10-20T01:39:59Z",
+    "evidence_record": {
+      "verification_mode": "github_actions_cloud_sqlite_runtime",
+      "credential_mode": "synthetic_ci_only",
+      "merchant_runtime_acceptance": "pending_staging",
+      "repository": "Vertex-Systems-Network/vsn-stock-down-sort",
+      "workflow_run_id": "39354537565",
+      "workflow_run_attempt": "1",
+      "workflow_run_number": 960,
+      "database_provider": "sqlite",
+      "prisma_validate": "passed",
+      "prisma_generate": "passed",
+      "prisma_migrate_deploy": "passed",
+      "sqlite_roundtrip": "passed",
+      "deletion_safe_write": "passed",
+      "runtime_health": "passed",
+      "billing_catalog": "passed",
+      "contract_tests": "passed",
+      "build": "passed",
+      "evidence_artifact": "cloud-dev-evidence-937db7aaef482945a1612da0b38bf691f6ab00f0",
+      "note": "Post-merge development run #960 passed App Validation and Cloud Dev SQLite Runtime for PR #290 (Polaris UI, React 19, Admin API plan resolution, Built for Shopify patterns). Hosted PostgreSQL and signed Shopify merchant acceptance remain required on Staging; no Staging promotion is claimed."
+    },
+    "previous_acceptance": {
+    "status": "accepted",
     "accepted_source_ref": "b99f3cd4c9f368b561dd5e6e701b81ffb29be507",
     "accepted_at": "2026-10-19T18:09:00Z",
     "evidence_record": {
@@ -994,5 +1019,6 @@
       }
     }
     }
+  }
   }
 }
