@@ -6,7 +6,7 @@ import { NavMenu } from "@shopify/app-bridge-react";
 import { authenticate } from "../shopify.server";
 import { getCurrentSubscription } from "../services/billing.server";
 import { getAppEnvironment } from "../environment.server";
-import { Workspace, WORKSPACE_ROUTES } from "../components/Workspace";
+import { Workspace } from "../components/Workspace";
 import { BrandButton, BrandNotice } from "../components/BrandUi";
 import { PUBLICATION_SCOPES } from "../services/shopify-scopes";
 import "../styles/workspace.css";
@@ -52,11 +52,9 @@ export default function App() {
   return (
     <AppProvider embedded apiKey={apiKey}>
       <NavMenu>
-        {WORKSPACE_ROUTES.map(({ to, label }) => (
-          <Link key={to} to={to} rel={to === "/app" ? "home" : undefined}>
-            {label}
-          </Link>
-        ))}
+        <Link to="/app" rel="home">
+          Collections
+        </Link>
       </NavMenu>
       <Workspace
         appName="VSN | Stock Down Sort"

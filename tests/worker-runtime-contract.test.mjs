@@ -383,11 +383,12 @@ test("plans page uses the Metafields-style responsive workspace cards", () => {
   const plans = read("app/routes/app.plans.tsx");
   const workspace = read("app/styles/workspace.css");
 
-  assert.match(plans, /<s-grid/);
+  assert.match(plans, /vsn-plan-grid/);
   assert.match(plans, /Most popular/);
   assert.match(plans, /PageIntro/);
   assert.match(plans, /plan\.amount\.toFixed\(2\)/);
-  assert.match(workspace, /\.vsn-plan\.featured/);
+  assert.match(workspace, /\.vsn-plan-grid/);
+  assert.match(workspace, /grid-template-columns: repeat\(4, minmax\(220px, 1fr\)\)/);
   assert.doesNotMatch(plans, /window\.top\.location\.href/);
 });
 
@@ -481,7 +482,7 @@ test("billing failures decode SDK shapes and expose safe diagnostics", () => {
 test("plans page renders billing failures and approval state inside the workspace", () => {
   const plans = read("app/routes/app.plans.tsx");
 
-  assert.match(plans, /<s-banner tone="critical"/);
+  assert.match(plans, /vsn-notice error/);
   assert.match(plans, /result\?\.error/);
   assert.match(plans, /result\?\.confirmationUrl/);
   assert.match(plans, /If Shopify did not open automatically/);

@@ -466,17 +466,19 @@ export default function DocumentationPage() {
         title="Learn VSN Stock Down Sort from zero."
         description="A step-by-step guide to every implemented capability, written for merchants who have never used stock automation before."
       >
-        <s-button variant="primary" href="/app">Open Collections</s-button>
+        <Link className="vsn-button primary" to="/app">
+          Open Collections
+        </Link>
       </PageIntro>
 
-      <s-banner tone="success" heading="New to the app?">
-        Start with the five setup steps below,
+      <div className="vsn-notice success">
+        <strong>New to the app?</strong> Start with the five setup steps below,
         then open “Show the beginner steps” on any feature card. Each card
         explains what the option does, where it is, what to click, and what
         result to expect. The screen previews are visual guides; use the live
         app screen as the final reference.
         <p><strong>Staging screenshots:</strong> these images show the real app screens from the Staging shop on the Starter test plan. Higher-plan controls are visibly locked where the Starter plan does not include them.</p>
-      </s-banner>
+      </div>
 
       <section className="vsn-doc-section" id="start-here">
         <h2>Start here: your first 5 minutes</h2>
@@ -485,12 +487,12 @@ export default function DocumentationPage() {
           check the result, tune its rules, then expand automation to more
           collections.
         </p>
-        <s-banner tone="warning" heading="Before you click Enable:">
-          this changes the selected
+        <div className="vsn-notice warning">
+          <strong>Before you click Enable:</strong> this changes the selected
           Shopify collection’s product order. Start with one collection you
           control. To stop, use that collection’s Actions menu and choose
           “Disable &amp; restore” to return its saved previous order.
-        </s-banner>
+        </div>
         <div className="vsn-doc-steps">
           {[
             ["Open Collections", "Pick one Shopify collection you can safely test before enabling the whole catalog."],
@@ -598,7 +600,9 @@ export default function DocumentationPage() {
                 );
               })}
             </div>
-            <s-button variant="primary" href="/app/plans">Open full plan comparison</s-button>
+            <Link className="vsn-button primary" to="/app/plans">
+              Open full plan comparison
+            </Link>
           </section>
 
           <section className="vsn-doc-section" id="troubleshooting">
@@ -621,7 +625,9 @@ export default function DocumentationPage() {
                 </div>
               ))}
             </div>
-            <s-button href="/app/support">Open Help center</s-button>
+            <Link className="vsn-button" to="/app/support">
+              Open Help center
+            </Link>
           </section>
         </div>
       </div>
