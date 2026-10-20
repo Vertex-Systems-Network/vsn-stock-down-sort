@@ -1,6 +1,5 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import {
-  Link,
   useActionData,
   useLoaderData,
   useNavigation,
@@ -399,285 +398,250 @@ export default function AppIndex() {
         </s-button>
       </PageIntro>
 
-      <div className="vsn-hero">
-        <div>
-          <div className="vsn-eyebrow">Stock-aware merchandising</div>
-          <h2>Available first. Sold out last. Automatically.</h2>
-          <p>
-            Apply stock-aware sorting across your collections, keep pinned
-            products in place, exclude selected items, and re-sort when
-            inventory changes.
-          </p>
-          <div className="vsn-hero-actions">
-            <s-button
-              variant="primary"
-              onClick={() => runAction("enableAll")}
-              disabled={busy}
-              loading={busy && submittedIntent === "enableAll"}
-            >
-              Enable all collections
-            </s-button>
-            <s-button
-              onClick={() => runAction("disableAll")}
-              disabled={busy || enabledCount === 0}
-              loading={busy && submittedIntent === "disableAll"}
-            >
-              Disable all collections
-            </s-button>
-            <s-button href="/app/automation" variant="tertiary">
-              Configure automation
-            </s-button>
-          </div>
-        </div>
+      <s-section>
+        <s-grid
+          gridTemplateColumns="repeat(auto-fit, minmax(280px, 1fr))"
+          gap="large"
+          alignItems="center"
+        >
+          <s-stack gap="base">
+            <s-heading>Available first. Sold out last. Automatically.</s-heading>
+            <s-paragraph color="subdued">
+              Apply stock-aware sorting across your collections, keep pinned
+              products in place, exclude selected items, and re-sort when
+              inventory changes.
+            </s-paragraph>
+            <s-stack direction="inline" gap="small-200">
+              <s-button
+                variant="primary"
+                onClick={() => runAction("enableAll")}
+                disabled={busy}
+                loading={busy && submittedIntent === "enableAll"}
+              >
+                Enable all collections
+              </s-button>
+              <s-button
+                onClick={() => runAction("disableAll")}
+                disabled={busy || enabledCount === 0}
+                loading={busy && submittedIntent === "disableAll"}
+              >
+                Disable all collections
+              </s-button>
+              <s-button href="/app/automation" variant="tertiary">
+                Configure automation
+              </s-button>
+            </s-stack>
+          </s-stack>
 
-        <div className="vsn-hero-status">
-          <strong>{currentPlan?.name ?? "Choose a plan"}</strong>
-          <span>
-            {currentPlan
-              ? "Shopify subscription verified"
-              : "A subscription is required to enable sorting"}
-          </span>
-          <div className="vsn-hero-metrics">
-            <div className="vsn-hero-metric">
-              <span>Collections</span>
-              <strong>{collections.length}</strong>
-            </div>
-            <div className="vsn-hero-metric">
-              <span>Enabled</span>
-              <strong>{enabledCount}</strong>
-            </div>
-            <div className="vsn-hero-metric">
-              <span>Attention</span>
-              <strong>{attentionCount}</strong>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="vsn-task-grid">
-        <div className="vsn-task-card">
-          <span className="vsn-task-number">01</span>
-          <h3>Choose collections</h3>
-          <p>Enable automatic stock sorting only where it fits your storefront.</p>
-        </div>
-        <div className="vsn-task-card">
-          <span className="vsn-task-number">02</span>
-          <h3>Fine-tune the rules</h3>
-          <p>Pin, exclude and choose how available products should be ordered.</p>
-        </div>
-        <div className="vsn-task-card">
-          <span className="vsn-task-number">03</span>
-          <h3>Let inventory drive updates</h3>
-          <p>Use webhooks and schedules to keep collection order current.</p>
-        </div>
-      </div>
-
-      <nav className="vsn-filter-links" aria-label="Collection workspace sections">
-        <a href="#collections-table">Collections</a>
-        <a href="#collection-rules">Rules</a>
-        <Link to="/app/automation">Automation</Link>
-        <Link to="/app/analytics">Activity</Link>
-      </nav>
-
-      <s-section heading="Collections">
-        <s-stack gap="base">
-          <s-text>
-            Keep available products first, pin priority products, exclude
-            products from automation, and choose how in-stock products are
-            ordered in each Shopify collection.
-          </s-text>
-
-          <div className="vsn-summary-badges">
-            <span className="vsn-summary-badge blue">
-              {collections.length} collections
-            </span>
-            <span className="vsn-summary-badge teal">
-              {enabledCount} enabled
-            </span>
-            {currentPlan ? (
-              <span className="vsn-summary-badge purple">
-                {currentPlan.name} plan
-              </span>
-            ) : null}
-            {attentionCount > 0 ? (
-              <span className="vsn-summary-badge attention">
-                {attentionCount} need attention
-              </span>
-            ) : (
-              <span className="vsn-summary-badge neutral">0 errors</span>
-            )}
-          </div>
-        </s-stack>
+          <s-box background="subdued" borderRadius="large" padding="base">
+            <s-stack gap="base">
+              <s-stack direction="inline" gap="small-200" alignItems="center">
+                <s-text type="strong">{currentPlan?.name ?? "Choose a plan"}</s-text>
+                <s-badge tone={currentPlan ? "success" : "warning"}>
+                  {currentPlan ? "Subscription verified" : "Plan required"}
+                </s-badge>
+              </s-stack>
+              <s-grid gridTemplateColumns="repeat(3, 1fr)" gap="base">
+                <s-stack gap="small-300">
+                  <s-text color="subdued">Collections</s-text>
+                  <s-heading>{collections.length}</s-heading>
+                </s-stack>
+                <s-stack gap="small-300">
+                  <s-text color="subdued">Enabled</s-text>
+                  <s-heading>{enabledCount}</s-heading>
+                </s-stack>
+                <s-stack gap="small-300">
+                  <s-text color="subdued">Attention</s-text>
+                  <s-heading>{attentionCount}</s-heading>
+                </s-stack>
+              </s-grid>
+            </s-stack>
+          </s-box>
+        </s-grid>
       </s-section>
 
+      <s-grid
+        gridTemplateColumns="repeat(auto-fit, minmax(220px, 1fr))"
+        gap="base"
+      >
+        {[
+          ["1", "Choose collections", "Enable automatic stock sorting only where it fits your storefront."],
+          ["2", "Fine-tune the rules", "Pin, exclude and choose how available products should be ordered."],
+          ["3", "Let inventory drive updates", "Use webhooks and schedules to keep collection order current."],
+        ].map(([step, title, body]) => (
+          <s-box
+            key={step}
+            background="base"
+            border="base"
+            borderRadius="large"
+            padding="base"
+          >
+            <s-stack gap="small-200">
+              <s-badge tone="info">Step {step}</s-badge>
+              <s-text type="strong">{title}</s-text>
+              <s-text color="subdued">{body}</s-text>
+            </s-stack>
+          </s-box>
+        ))}
+      </s-grid>
+
       {actionData?.message ? (
-        <div
-          className={[
-            "vsn-action-banner",
-            actionData.ok ? "success" : "error",
-          ].join(" ")}
-          role={actionData.ok ? "status" : "alert"}
+        <s-banner
+          tone={actionData.ok ? "success" : "critical"}
+          heading={actionData.ok ? "Update complete" : "Action failed"}
         >
-          <strong>{actionData.ok ? "Update complete" : "Action failed"}</strong>
-          <span>{actionData.message}</span>
-        </div>
+          {actionData.message}
+        </s-banner>
       ) : null}
 
       <div id="collections-table" />
-      <section className="vsn-collection-table-card" aria-busy={busy}>
-        <div className="vsn-collection-filters">
-          <s-search-field
-            label="Search collections"
-            placeholder="Search collections"
-            value={query}
-            onInput={(event) =>
-              setQuery(event.currentTarget.value)
-            }
-          />
-
-          <s-select
-            label="Status"
-            value={statusFilter}
-            onChange={(event) =>
-              setStatusFilter(
-                event.currentTarget.value as StatusFilter,
-              )
-            }
+      <s-section heading="Collections" padding="none">
+        <s-table>
+          <s-grid
+            slot="filters"
+            gridTemplateColumns="minmax(220px, 2fr) minmax(160px, 1fr)"
+            gap="small-200"
           >
-            <s-option value="all">All statuses</s-option>
-            <s-option value="enabled">Enabled</s-option>
-            <s-option value="disabled">Disabled</s-option>
-            <s-option value="attention">Needs attention</s-option>
-          </s-select>
-        </div>
+            <s-search-field
+              label="Search collections"
+              labelAccessibilityVisibility="exclusive"
+              placeholder="Search collections"
+              value={query}
+              onInput={(event) => setQuery(event.currentTarget.value)}
+            />
+            <s-select
+              label="Status"
+              labelAccessibilityVisibility="exclusive"
+              value={statusFilter}
+              onChange={(event) =>
+                setStatusFilter(event.currentTarget.value as StatusFilter)
+              }
+            >
+              <s-option value="all">All statuses</s-option>
+              <s-option value="enabled">Enabled</s-option>
+              <s-option value="disabled">Disabled</s-option>
+              <s-option value="attention">Needs attention</s-option>
+            </s-select>
+          </s-grid>
 
-        <div className="vsn-table-scroll">
-          <table className="vsn-collections-table">
-            <thead>
-              <tr>
-                <th scope="col">Collection</th>
-                <th scope="col">Auto-sort</th>
-                <th scope="col">Products</th>
-                <th scope="col">Shopify sort</th>
-                <th scope="col">Last sorted</th>
-                <th scope="col">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredCollections.map((collection) => {
-                const enabled = Boolean(collection.setting?.enabled);
-                const error = collection.setting?.lastError;
-                const rowBusy =
-                  busy && submittedCollectionId === collection.id;
+          <s-table-header-row>
+            <s-table-header listSlot="primary">Collection</s-table-header>
+            <s-table-header listSlot="secondary">Auto-sort</s-table-header>
+            <s-table-header format="numeric">Products</s-table-header>
+            <s-table-header>Shopify sort</s-table-header>
+            <s-table-header>Last sorted</s-table-header>
+            <s-table-header>Actions</s-table-header>
+          </s-table-header-row>
 
-                return (
-                  <tr key={collection.id}>
-                    <td>
-                      <div className="vsn-collection-name">
-                        <strong>{collection.title}</strong>
-                        <span>/{collection.handle}</span>
-                        {error ? (
-                          <small className="vsn-row-error">{error}</small>
-                        ) : null}
-                      </div>
-                    </td>
-                    <td>
-                      <span
-                        className={[
-                          "vsn-status-badge",
-                          error
-                            ? "attention"
-                            : enabled
-                              ? "enabled"
-                              : "disabled",
-                        ].join(" ")}
-                      >
-                        {error ? "Attention" : enabled ? "Enabled" : "Disabled"}
-                      </span>
-                    </td>
-                    <td>{collection.productsCount.count}</td>
-                    <td>
-                      <span className="vsn-sort-code">{collection.sortOrder}</span>
-                    </td>
-                    <td>{formatDate(collection.setting?.lastSortedAt)}</td>
-                    <td>
-                      <div className="vsn-row-actions">
-                        {enabled ? (
-                          <s-button
-                            variant="secondary"
-                            onClick={() =>
-                              runAction("disable", collection.id, false)
-                            }
-                            disabled={busy}
-                            loading={rowBusy && submittedIntent === "disable"}
-                          >
-                            Disable
-                          </s-button>
-                        ) : (
-                          <s-button
-                            variant="primary"
-                            onClick={() => runAction("enable", collection.id)}
-                            disabled={busy}
-                            loading={rowBusy && submittedIntent === "enable"}
-                          >
-                            Enable
-                          </s-button>
-                        )}
+          <s-table-body>
+            {filteredCollections.map((collection) => {
+              const enabled = Boolean(collection.setting?.enabled);
+              const error = collection.setting?.lastError;
+              const rowBusy = busy && submittedCollectionId === collection.id;
 
-                        {enabled ? (
-                          <s-button
-                            onClick={() => runAction("sort", collection.id)}
-                            disabled={busy}
-                            loading={rowBusy && submittedIntent === "sort"}
-                          >
-                            Sort now
-                          </s-button>
-                        ) : null}
+              return (
+                <s-table-row key={collection.id}>
+                  <s-table-cell>
+                    <s-stack gap="small-300">
+                      <s-text type="strong">{collection.title}</s-text>
+                      <s-text color="subdued">/{collection.handle}</s-text>
+                      {error ? <s-text tone="critical">{error}</s-text> : null}
+                    </s-stack>
+                  </s-table-cell>
+                  <s-table-cell>
+                    <s-badge
+                      tone={error ? "critical" : enabled ? "success" : "neutral"}
+                    >
+                      {error ? "Attention" : enabled ? "Enabled" : "Disabled"}
+                    </s-badge>
+                  </s-table-cell>
+                  <s-table-cell>{collection.productsCount.count}</s-table-cell>
+                  <s-table-cell>
+                    <s-text color="subdued">{collection.sortOrder}</s-text>
+                  </s-table-cell>
+                  <s-table-cell>
+                    {formatDate(collection.setting?.lastSortedAt)}
+                  </s-table-cell>
+                  <s-table-cell>
+                    <s-stack direction="inline" gap="small-200">
+                      {enabled ? (
+                        <s-button
+                          onClick={() =>
+                            runAction("disable", collection.id, false)
+                          }
+                          disabled={busy}
+                          loading={rowBusy && submittedIntent === "disable"}
+                        >
+                          Disable
+                        </s-button>
+                      ) : (
+                        <s-button
+                          variant="primary"
+                          onClick={() => runAction("enable", collection.id)}
+                          disabled={busy}
+                          loading={rowBusy && submittedIntent === "enable"}
+                        >
+                          Enable
+                        </s-button>
+                      )}
 
-                        {enabled && collection.setting?.previousSortOrder ? (
-                          <s-button
-                            variant="tertiary"
-                            tone="critical"
-                            onClick={() =>
-                              runAction("disable", collection.id, true)
-                            }
-                            disabled={busy}
-                          >
-                            Disable & restore
-                          </s-button>
-                        ) : null}
+                      {enabled ? (
+                        <s-button
+                          onClick={() => runAction("sort", collection.id)}
+                          disabled={busy}
+                          loading={rowBusy && submittedIntent === "sort"}
+                        >
+                          Sort now
+                        </s-button>
+                      ) : null}
 
+                      {enabled && collection.setting?.previousSortOrder ? (
                         <s-button
                           variant="tertiary"
+                          tone="critical"
                           onClick={() =>
-                            setEditingCollectionId(
-                              editingCollectionId === collection.id
-                                ? null
-                                : collection.id,
-                            )
+                            runAction("disable", collection.id, true)
                           }
                           disabled={busy}
                         >
-                          {editingCollectionId === collection.id
-                            ? "Close rules"
-                            : "Rules"}
+                          Disable & restore
                         </s-button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                      ) : null}
+
+                      <s-button
+                        variant="tertiary"
+                        onClick={() =>
+                          setEditingCollectionId(
+                            editingCollectionId === collection.id
+                              ? null
+                              : collection.id,
+                          )
+                        }
+                        disabled={busy}
+                      >
+                        {editingCollectionId === collection.id
+                          ? "Close rules"
+                          : "Rules"}
+                      </s-button>
+                    </s-stack>
+                  </s-table-cell>
+                </s-table-row>
+              );
+            })}
+          </s-table-body>
+        </s-table>
 
         {filteredCollections.length === 0 ? (
-          <div className="vsn-empty-table">
-            <strong>No collections found</strong>
-            <span>Try a different search term or status filter.</span>
-          </div>
+          <s-box padding="large">
+            <s-stack gap="small-200" alignItems="center">
+              <s-text type="strong">No collections found</s-text>
+              <s-text color="subdued">
+                Try a different search term or status filter.
+              </s-text>
+            </s-stack>
+          </s-box>
         ) : null}
-      </section>
+      </s-section>
 
       {editingCollection ? (
         <s-section heading={`Rules — ${editingCollection.title}`}>

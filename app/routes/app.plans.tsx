@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { LoaderFunctionArgs } from "react-router";
 import { useLoaderData, useLocation } from "react-router";
 import { PageShell } from "../components/BrandUi";
@@ -77,6 +77,27 @@ export default function PlansPage() {
   const [submitting, setSubmitting] = useState(false);
   const [pendingAction, setPendingAction] = useState("");
 
+  // Plan changes and cancellations are confirmed in a Polaris modal.
+  const [confirmation, setConfirmation] = useState<{
+    heading: string;
+    message: string;
+    action: string;
+    critical: boolean;
+    run: () => void;
+  } | null>(null);
+  const modalRef = useRef<HTMLElementTagNameMap["s-modal"] | null>(null);
+
+  useEffect(() => {
+    if (confirmation) modalRef.current?.showOverlay();
+  }, [confirmation]);
+
+  function confirmAction() {
+    const pending = confirmation;
+    modalRef.current?.hideOverlay();
+    setConfirmation(null);
+    pending?.run();
+  }
+
   const activeKnownPlan = current?.plan ?? null;
   const activePricing =
     current?.subscription.lineItems?.[0]?.plan.pricingDetails.price;
@@ -136,44 +157,52 @@ export default function PlansPage() {
     const plan = BILLING_PLANS.find((candidate) => candidate.id === planId);
     if (!plan) return;
 
-    if (
-      activeKnownPlan &&
-      !window.confirm(
-        "Change from " +
-          activeKnownPlan.name +
-          " to " +
-          plan.name +
-          " at $" +
-          plan.amount.toFixed(2) +
-          " USD every 30 days? Shopify will show the billing details before approval.",
-      )
-    ) {
+    const subscribe = () => {
+      const formData = new FormData();
+      formData.set("actionType", "subscribe");
+      formData.set("planId", planId);
+      void runBilling(formData, planId);
+    };
+
+    if (!activeKnownPlan) {
+      subscribe();
       return;
     }
 
-    const formData = new FormData();
-    formData.set("actionType", "subscribe");
-    formData.set("planId", planId);
-    void runBilling(formData, planId);
+    setConfirmation({
+      heading: "Change to " + plan.name + "?",
+      message:
+        "Change from " +
+        activeKnownPlan.name +
+        " to " +
+        plan.name +
+        " at $" +
+        plan.amount.toFixed(2) +
+        " USD every 30 days? Shopify will show the billing details before approval.",
+      action: "Continue to Shopify",
+      critical: false,
+      run: subscribe,
+    });
   }
 
   function cancelActiveSubscription() {
     if (!activeSubscription?.id) return;
 
-    if (
-      !window.confirm(
-        activeIsUnknown
-          ? "Cancel this incompatible Shopify subscription so you can choose a current VSN plan?"
-          : "Cancel this Shopify subscription? Your saved app data will remain.",
-      )
-    ) {
-      return;
-    }
-
-    const formData = new FormData();
-    formData.set("actionType", "cancel");
-    formData.set("id", activeSubscription.id);
-    void runBilling(formData, "cancel");
+    const subscriptionId = activeSubscription.id;
+    setConfirmation({
+      heading: "Cancel subscription?",
+      message: activeIsUnknown
+        ? "Cancel this incompatible Shopify subscription so you can choose a current VSN plan?"
+        : "Cancel this Shopify subscription? Your saved app data will remain.",
+      action: "Cancel subscription",
+      critical: true,
+      run: () => {
+        const formData = new FormData();
+        formData.set("actionType", "cancel");
+        formData.set("id", subscriptionId);
+        void runBilling(formData, "cancel");
+      },
+    });
   }
 
   const banners = (
@@ -527,6 +556,28 @@ export default function PlansPage() {
           </s-button>
         </s-stack>
       ) : null}
+      <s-modal
+        id="vsn-plan-confirmation"
+        ref={modalRef}
+        heading={confirmation?.heading ?? "Confirm"}
+        onAfterHide={() => setConfirmation(null)}
+      >
+        <s-paragraph>{confirmation?.message}</s-paragraph>
+        <s-button
+          slot="primary-action"
+          variant="primary"
+          tone={confirmation?.critical ? "critical" : "auto"}
+          onClick={confirmAction}
+        >
+          {confirmation?.action ?? "Confirm"}
+        </s-button>
+        <s-button
+          slot="secondary-actions"
+          onClick={() => modalRef.current?.hideOverlay()}
+        >
+          Keep current plan
+        </s-button>
+      </s-modal>
     </PageShell>
   );
 }

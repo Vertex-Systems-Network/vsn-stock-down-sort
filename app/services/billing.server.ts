@@ -513,7 +513,24 @@ export function getPlanForSubscription(
   return resolved ? BILLING_PLAN_BY_ID[resolved.planId] : null;
 }
 
-export async function getSubscriptionState(admin: AdminClient) {
+// One Admin API read per authenticated admin client: loaders and services
+// that check the plan several times in one request share the result.
+const subscriptionStateCache = new WeakMap<
+  AdminClient,
+  ReturnType<typeof readSubscriptionState>
+>();
+
+export function getSubscriptionState(admin: AdminClient) {
+  let state = subscriptionStateCache.get(admin);
+  if (!state) {
+    state = readSubscriptionState(admin);
+    subscriptionStateCache.set(admin, state);
+    state.catch(() => subscriptionStateCache.delete(admin));
+  }
+  return state;
+}
+
+async function readSubscriptionState(admin: AdminClient) {
   const response = await admin.graphql(`
     #graphql
     query StockDownSortActiveSubscriptions {
@@ -752,6 +769,7 @@ export async function createSubscription(
   planId: PlanId,
   returnUrl: string,
 ) {
+  subscriptionStateCache.delete(admin);
   const plan = BILLING_PLAN_BY_ID[planId];
   if (!plan) {
     throw new Error(`Unknown billing plan: ${planId}`);
@@ -844,6 +862,7 @@ export async function cancelSubscription(
   admin: AdminClient,
   subscriptionId: string,
 ) {
+  subscriptionStateCache.delete(admin);
   const response = await admin.graphql(
     `#graphql
       mutation StockDownSortCancelSubscription($id: ID!) {

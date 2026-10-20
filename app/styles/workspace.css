@@ -19,13 +19,11 @@ body {
   --vsn-soft-teal: #eefafb;
   --vsn-border: #dde1ea;
   color: var(--vsn-ink);
-  font-family: Inter, system-ui, sans-serif;
+  font-family: inherit;
   width: 100%;
   min-height: 100vh;
-  display: grid;
-  grid-template-columns: var(--vsn-sidebar-width) minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
-  background: #f4f6fa;
+  display: block;
+  background: transparent;
   line-height: 1.5;
 }
 

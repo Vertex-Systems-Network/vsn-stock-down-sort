@@ -55,7 +55,7 @@ test("explicit cancellation accepts the exact active Shopify subscription even w
 });
 
 
-test("embedded app uses the same branded workspace pattern as VSN Metafields", () => {
+test("embedded app uses Shopify admin navigation and Built for Shopify patterns", () => {
   const app = read("app/routes/app.tsx");
   const workspace = read("app/components/Workspace.tsx");
   const styles = read("app/styles/workspace.css");
@@ -63,18 +63,22 @@ test("embedded app uses the same branded workspace pattern as VSN Metafields", (
 
   assert.ok(app.includes("<Workspace"));
   assert.ok(app.includes('appName="VSN | Stock Down Sort"'));
-  assert.ok(workspace.includes("vsn-sidebar"));
-  assert.ok(workspace.includes("Collapse menu"));
-  assert.ok(workspace.includes("Need a hand?"));
-  assert.ok(workspace.includes('src="/vsn-mark.png"'));
-  assert.ok(styles.includes(".vsn-hero"));
-  assert.ok(styles.includes(".vsn-plan-grid"));
+  // Built for Shopify: pages live in the App Bridge admin nav, not an in-app sidebar.
+  assert.ok(app.includes("<NavMenu>"));
+  assert.ok(app.includes("WORKSPACE_ROUTES.map"));
+  assert.equal(workspace.includes("vsn-sidebar"), false);
+  assert.ok(workspace.includes("shopify?.loading?.(busy)"));
+  // Browser dialogs are replaced by Polaris modals.
+  for (const route of ["app/routes/app.plans.tsx", "app/routes/app._index.tsx"]) {
+    assert.equal(read(route).includes("window.confirm"), false, route);
+  }
+  assert.ok(read("app/routes/app.plans.tsx").includes("<s-modal"));
   assert.ok(styles.includes("#3e4144"));
   assert.ok(styles.includes("#616cb3"));
   assert.ok(styles.includes("#5ac6d5"));
   assert.ok(styles.includes("#5ea4cd"));
   assert.ok(home.includes("Available first. Sold out last. Automatically."));
-  assert.ok(home.includes("vsn-task-grid"));
+  assert.ok(home.includes("Let inventory drive updates"));
 });
 
 test("billing client uses App Bridge token auth and keeps an approval fallback link", () => {
@@ -123,8 +127,7 @@ test("workspace UX improvements stay inside the app and expose beginner document
   assert.ok(styles.includes("padding: 22px 8px 40px"));
   assert.ok(styles.includes("inline-size: calc(100% - min(6vw, 96px))"));
   assert.equal(home.includes("vsn-collection-toggle"), false);
-  assert.ok(home.includes('className="vsn-collections-table"'));
-  assert.ok(home.includes('className="vsn-row-actions"'));
+  assert.ok(home.includes("<s-table>"));
   assert.ok(home.includes('<s-button'));
   assert.ok(home.includes('onClick={() => runAction("enable", collection.id)}'));
   assert.ok(home.includes('runAction("disable", collection.id, false)'));
@@ -133,8 +136,6 @@ test("workspace UX improvements stay inside the app and expose beginner document
   assert.ok(home.includes("Disable all collections"));
   assert.equal(home.includes('slot="primary-action"'), false);
 
-  assert.ok(workspace.includes("vsn-nav-tooltip"));
-  assert.ok(styles.includes(".vsn-workspace.is-collapsed .vsn-nav-tooltip"));
   assert.ok(workspace.includes("/app/documentation"));
 
   assert.ok(styles.includes("--vsn-accent: #616cb3"));
@@ -167,14 +168,12 @@ test("collection table renders visible branded row actions instead of shadow but
   const home = read("app/routes/app._index.tsx");
   const styles = read("app/styles/workspace.css");
 
-  assert.ok(home.includes("<table className=\"vsn-collections-table\">"));
+  assert.ok(home.includes("<s-table-row key={collection.id}>"));
   assert.match(home, /\n\s+Enable\n\s+<\/s-button>/);
   assert.match(home, /\n\s+Disable\n\s+<\/s-button>/);
   assert.ok(home.includes("Sort now"));
   assert.ok(home.includes("Rules"));
-  assert.ok(home.includes("vsn-status-badge"));
-  assert.ok(styles.includes("min-width: 330px"));
-  assert.ok(styles.includes("background: var(--vsn-accent)"));
+  assert.ok(home.includes('tone={error ? "critical" : enabled ? "success" : "neutral"}'));
 });
 
 
