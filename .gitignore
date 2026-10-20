@@ -33,3 +33,6 @@ shopify.app.vsn-stock-down-sort-dev.toml
 .react-router/
 # Python acceptance helper cache
 __pycache__/
+
+# Local agent runtime state
+.anpos/

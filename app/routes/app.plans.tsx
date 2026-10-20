@@ -14,9 +14,9 @@ import { PageIntro } from "../components/Workspace";
 import { getAppEnvironment, isBillingTestMode } from "../environment.server";
 import { authenticate } from "../shopify.server";
 import {
-  getAnyActiveSubscription,
   getCurrentSubscriptionPlan,
   getSubscriptionMismatchDiagnostic,
+  getSubscriptionState,
 } from "../services/billing.server";
 import { resolveSupportEntitlement } from "../services/support";
 import { getShopifyBillingMode } from "../services/shopify-app-pricing.server";
@@ -40,16 +40,21 @@ const PLAN_DESCRIPTIONS: Record<PlanId, string> = {
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { admin } = await authenticate.admin(request);
-  const current = await getCurrentSubscriptionPlan(admin);
+  const [current, state] = await Promise.all([
+    getCurrentSubscriptionPlan(admin),
+    getSubscriptionState(admin),
+  ]);
   const activeSubscription =
-    current?.subscription ?? (await getAnyActiveSubscription(admin));
+    current?.subscription ??
+    state.subscriptions.find((subscription) => subscription.status === "ACTIVE") ??
+    null;
 
   return {
     current,
     activeSubscription,
     subscriptionMismatch:
       activeSubscription && !current
-        ? getSubscriptionMismatchDiagnostic(activeSubscription)
+        ? getSubscriptionMismatchDiagnostic(activeSubscription, state.context)
         : null,
     environment: getAppEnvironment(),
     billingTestMode: isBillingTestMode(),
