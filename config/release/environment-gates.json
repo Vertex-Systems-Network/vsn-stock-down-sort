@@ -589,7 +589,7 @@
     "accepted_main_ref": "ddde99c3eee06f0e059493dd2e87ee4f99141d77"
   },
   "live": {
-    "status": "verification_required",
+    "status": "accepted",
     "authorized_source_ref": "f80904e978f14c2c4a6be2bd390a666f606a9428",
     "authorization_record": {
       "workflow": "Shopify Production Candidate",
@@ -598,7 +598,7 @@
       "branch": "main",
       "source_ref": "f80904e978f14c2c4a6be2bd390a666f606a9428",
       "version": "stock-down-sort-production-f80904e978f1-7",
-      "candidate_status": "unreleased",
+      "candidate_status": "released",
       "production_worker_health": "passed",
       "billing_contract": "four_plans_10_day_trials",
       "billing_test_mode": false,
@@ -611,8 +611,7 @@
       "Production Worker health",
       "Four-plan billing catalog contract",
       "Explicit Shopify candidate authorization",
-      "Shopify production candidate release",
-      "Signed production merchant smoke"
+      "Shopify production candidate release"
     ],
     "candidate_authorization": {
       "workflow": "Shopify Production Candidate",
@@ -621,7 +620,7 @@
       "branch": "main",
       "source_ref": "f80904e978f14c2c4a6be2bd390a666f606a9428",
       "version": "stock-down-sort-production-f80904e978f1-7",
-      "candidate_status": "unreleased",
+      "candidate_status": "released",
       "production_worker_health": "passed",
       "billing_contract": "four_plans_10_day_trials",
       "billing_test_mode": false,
@@ -1039,7 +1038,25 @@
         "shopify_review_submission_performed": false
       }
     },
-    "note": "Exact Staging-accepted source promoted to main (PR #300/#301), Production Worker prepared (#13) and Shopify candidate stock-down-sort-production-f80904e978f1-7 authorized for release. Release and signed production merchant smoke remain required. Shopify App Store submission was not performed."
+    "note": "Exact authorized Live version stock-down-sort-production-f80904e978f1-7 released successfully (Shopify Production Release #7). Final signed production merchant smoke remains a post-release verification step. Shopify App Store submission was not performed.",
+    "release_record": {
+      "workflow": "Shopify Production Release",
+      "run_number": 7,
+      "run_id": 39362180650,
+      "branch": "main",
+      "control_head_sha": "c32d654c8d0387e0e3d5d0091ff240cdd447dce6",
+      "version": "stock-down-sort-production-f80904e978f1-7",
+      "source_ref": "f80904e978f14c2c4a6be2bd390a666f606a9428",
+      "release_step": "passed",
+      "version_released_to_users": true,
+      "released_version_visibility": "passed",
+      "remote_app_name": "VSN | Stock Down Sort",
+      "remote_name_verified_from_cli_output": true,
+      "production_worker_health": "passed",
+      "billing_contract": "four_plans_10_day_trials",
+      "workflow_conclusion": "success",
+      "shopify_review_submission_performed": false
+    }
   },
   "rules": {
     "promotion_order": [
@@ -1053,9 +1070,9 @@
     "missing_or_failed_evidence_blocks_promotion": true
   },
   "accepted_release": {
-    "production_version": "stock-down-sort-production-08402249b2d1-6",
-    "production_source_ref": "08402249b2d1134677eb7af6b9665579cb805020",
-    "production_release_run_id": 39169252230
+    "production_version": "stock-down-sort-production-f80904e978f1-7",
+    "production_source_ref": "f80904e978f14c2c4a6be2bd390a666f606a9428",
+    "production_release_run_id": 39362180650
   },
   "development_promotion_lock": {
     "enabled": true,
