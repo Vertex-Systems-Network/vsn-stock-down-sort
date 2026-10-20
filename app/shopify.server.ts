@@ -27,7 +27,24 @@ const shopify = shopifyApp({
 export default shopify;
 export const apiVersion = ApiVersion.July26;
 export const addDocumentResponseHeaders = shopify.addDocumentResponseHeaders;
-export const authenticate = shopify.authenticate;
+// Layout and route loaders of one request authenticate the same Request;
+// sharing the result gives them one admin client (and one plan lookup).
+const adminByRequest = new WeakMap<
+  Request,
+  ReturnType<typeof shopify.authenticate.admin>
+>();
+
+export const authenticate: typeof shopify.authenticate = {
+  ...shopify.authenticate,
+  admin: (request: Request) => {
+    let result = adminByRequest.get(request);
+    if (!result) {
+      result = shopify.authenticate.admin(request);
+      adminByRequest.set(request, result);
+    }
+    return result;
+  },
+};
 export const unauthenticated = shopify.unauthenticated;
 export const login = shopify.login;
 export const registerWebhooks = shopify.registerWebhooks;

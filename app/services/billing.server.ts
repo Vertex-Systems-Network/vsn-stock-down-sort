@@ -10,6 +10,7 @@ import { getAppEnvironment, isBillingTestMode } from "../environment.server";
 import { authenticate } from "../shopify.server";
 import {
   getShopifyAppPricingSubscription,
+  isShopifyAppPricingMode,
   resolveShopifyAppPricingPlan,
 } from "./shopify-app-pricing.server";
 
@@ -47,6 +48,11 @@ export type ResolvedSubscriptionPlan = {
 
 type SubscriptionQueryPayload = {
   data?: {
+    shop?: {
+      plan?: {
+        partnerDevelopment?: boolean | null;
+      } | null;
+    } | null;
     currentAppInstallation?: {
       activeSubscriptions?: AppSubscription[];
     };
@@ -302,23 +308,59 @@ function hasPlanPricing(
 }
 
 
-function matchesPlan(
+// Shopify creates test subscriptions on development stores (including the
+// stores App Review uses), so those count as paid access in every environment.
+export type SubscriptionContext = {
+  devStore?: boolean;
+};
+
+function isAcceptedTestFlag(
+  subscription: AppSubscription,
+  context: SubscriptionContext = {},
+) {
+  return (
+    subscription.test === isBillingTestMode() ||
+    (subscription.test && Boolean(context.devStore))
+  );
+}
+
+const normalizePlanName = (value: string) =>
+  value.trim().toLowerCase().replace(/\s+/g, " ");
+
+// Billing API subscriptions carry the full Shopify name; Shopify App Pricing
+// subscriptions carry the plan name configured in the Partner Dashboard.
+function matchesPlanName(
   subscription: AppSubscription,
   plan: (typeof BILLING_PLANS)[number],
 ) {
+  const name = normalizePlanName(subscription.name);
+  return (
+    name === normalizePlanName(plan.shopify_name) ||
+    name === normalizePlanName(plan.name)
+  );
+}
+
+function matchesPlan(
+  subscription: AppSubscription,
+  plan: (typeof BILLING_PLANS)[number],
+  context: SubscriptionContext = {},
+) {
+  // Trial days are not compared: Shopify shortens the trial on reinstalls.
   return (
     subscription.status === "ACTIVE" &&
-    subscription.name === plan.shopify_name &&
-    subscription.test === isBillingTestMode() &&
-    subscription.trialDays === plan.trial_days &&
+    matchesPlanName(subscription, plan) &&
+    isAcceptedTestFlag(subscription, context) &&
     hasPlanPricing(subscription, plan)
   );
 }
 
-function matchesLegacyUnlimited(subscription: AppSubscription) {
+function matchesLegacyUnlimited(
+  subscription: AppSubscription,
+  context: SubscriptionContext = {},
+) {
   if (subscription.status !== "ACTIVE") return false;
   if (subscription.name !== LEGACY_PLAN.legacy_name) return false;
-  if (subscription.test !== isBillingTestMode()) return false;
+  if (!isAcceptedTestFlag(subscription, context)) return false;
   if (subscription.trialDays !== LEGACY_PLAN.legacy_trial_days) return false;
 
   if (subscription.lineItems?.length !== 1) return false;
@@ -334,11 +376,14 @@ function matchesLegacyUnlimited(subscription: AppSubscription) {
 
 export function resolveSubscriptionPlan(
   subscription: AppSubscription,
+  context: SubscriptionContext = {},
 ): ResolvedSubscriptionPlan | null {
-  const current = BILLING_PLANS.find((plan) => matchesPlan(subscription, plan));
+  const current = BILLING_PLANS.find((plan) =>
+    matchesPlan(subscription, plan, context),
+  );
   if (current) return { planId: current.id, source: "current" };
 
-  if (matchesLegacyUnlimited(subscription)) {
+  if (matchesLegacyUnlimited(subscription, context)) {
     return {
       planId: LEGACY_PLAN.maps_to_plan_id as PlanId,
       source: "legacy",
@@ -362,16 +407,17 @@ export type SubscriptionMismatchDiagnostic = {
 
 export function getSubscriptionMismatchDiagnostic(
   subscription: AppSubscription,
+  context: SubscriptionContext = {},
 ): SubscriptionMismatchDiagnostic | null {
-  if (resolveSubscriptionPlan(subscription)) return null;
+  if (resolveSubscriptionPlan(subscription, context)) return null;
 
   const pricing = subscription.lineItems?.[0]?.plan.pricingDetails;
   const amount =
     pricing?.price?.amount == null ? null : Number(pricing.price.amount);
   const currencyCode = pricing?.price?.currencyCode ?? null;
   const interval = pricing?.interval ?? null;
-  const currentPlan = BILLING_PLANS.find(
-    (plan) => plan.shopify_name === subscription.name,
+  const currentPlan = BILLING_PLANS.find((plan) =>
+    matchesPlanName(subscription, plan),
   );
   const legacyNameMatches = subscription.name === LEGACY_PLAN.legacy_name;
   const reasons: string[] = [];
@@ -380,7 +426,7 @@ export function getSubscriptionMismatchDiagnostic(
     reasons.push(`Status is ${subscription.status}, not ACTIVE.`);
   }
 
-  if (subscription.test !== isBillingTestMode()) {
+  if (!isAcceptedTestFlag(subscription, context)) {
     reasons.push(
       `Subscription is ${subscription.test ? "test" : "live"} billing, but this environment expects ${isBillingTestMode() ? "test" : "live"} billing.`,
     );
@@ -395,11 +441,6 @@ export function getSubscriptionMismatchDiagnostic(
   }
 
   if (currentPlan) {
-    if (subscription.trialDays !== currentPlan.trial_days) {
-      reasons.push(
-        `Trial is ${subscription.trialDays ?? 0} days; ${currentPlan.name} now requires ${currentPlan.trial_days} days.`,
-      );
-    }
     if (amount !== currentPlan.amount) {
       reasons.push(
         `Price is ${amount == null ? "unavailable" : `${amount.toFixed(2)}`}; ${currentPlan.name} now requires ${currentPlan.amount.toFixed(2)}.`,
@@ -465,16 +506,39 @@ export function getSubscriptionMismatchDiagnostic(
 
 export function getPlanForSubscription(
   subscription: AppSubscription | null | undefined,
+  context: SubscriptionContext = {},
 ) {
   if (!subscription) return null;
-  const resolved = resolveSubscriptionPlan(subscription);
+  const resolved = resolveSubscriptionPlan(subscription, context);
   return resolved ? BILLING_PLAN_BY_ID[resolved.planId] : null;
 }
 
-export async function getActiveSubscriptions(admin: AdminClient) {
+// One Admin API read per authenticated admin client: loaders and services
+// that check the plan several times in one request share the result.
+const subscriptionStateCache = new WeakMap<
+  AdminClient,
+  ReturnType<typeof readSubscriptionState>
+>();
+
+export function getSubscriptionState(admin: AdminClient) {
+  let state = subscriptionStateCache.get(admin);
+  if (!state) {
+    state = readSubscriptionState(admin);
+    subscriptionStateCache.set(admin, state);
+    state.catch(() => subscriptionStateCache.delete(admin));
+  }
+  return state;
+}
+
+async function readSubscriptionState(admin: AdminClient) {
   const response = await admin.graphql(`
     #graphql
     query StockDownSortActiveSubscriptions {
+      shop {
+        plan {
+          partnerDevelopment
+        }
+      }
       currentAppInstallation {
         activeSubscriptions {
           id
@@ -507,12 +571,23 @@ export async function getActiveSubscriptions(admin: AdminClient) {
 
   if (graphQlError) throw new Error(graphQlError);
 
+  const context: SubscriptionContext = {
+    devStore: Boolean(payload.data?.shop?.plan?.partnerDevelopment),
+  };
   const subscriptions =
     payload.data?.currentAppInstallation?.activeSubscriptions ?? [];
 
-  return getAppEnvironment() === "production"
-    ? subscriptions.filter((subscription) => !subscription.test)
-    : subscriptions;
+  return {
+    context,
+    subscriptions:
+      getAppEnvironment() === "production" && !context.devStore
+        ? subscriptions.filter((subscription) => !subscription.test)
+        : subscriptions,
+  };
+}
+
+export async function getActiveSubscriptions(admin: AdminClient) {
+  return (await getSubscriptionState(admin)).subscriptions;
 }
 
 export async function getAnyActiveSubscription(admin: AdminClient) {
@@ -524,17 +599,23 @@ export async function getAnyActiveSubscription(admin: AdminClient) {
   );
 }
 
-export function isCurrentPlanSubscription(subscription: AppSubscription) {
-  return resolveSubscriptionPlan(subscription) !== null;
+export function isCurrentPlanSubscription(
+  subscription: AppSubscription,
+  context: SubscriptionContext = {},
+) {
+  return resolveSubscriptionPlan(subscription, context) !== null;
 }
 
+// Reads the plan from the Admin API. Shopify App Pricing (managed pricing)
+// subscriptions are listed here too, so no Partner API token is required.
 async function getCurrentManualSubscription(admin: AdminClient) {
-  const subscriptions = await getActiveSubscriptions(admin);
+  const { subscriptions, context } = await getSubscriptionState(admin);
+  const subscription =
+    subscriptions.find((candidate) =>
+      isCurrentPlanSubscription(candidate, context),
+    ) ?? null;
 
-  return (
-    subscriptions.find((subscription) => isCurrentPlanSubscription(subscription)) ??
-    null
-  );
+  return { subscription, context };
 }
 
 function normalizeShopifyAppPricingSubscription(
@@ -598,17 +679,23 @@ export async function getCurrentSubscriptionPlan(admin: AdminClient) {
     };
   }
 
-  const subscription = await getCurrentManualSubscription(admin);
+  const { subscription, context } = await getCurrentManualSubscription(admin);
   if (!subscription) return null;
 
-  const resolved = resolveSubscriptionPlan(subscription);
+  const resolved = resolveSubscriptionPlan(subscription, context);
   if (!resolved) return null;
 
   return {
     subscription,
     managedSubscription: null,
     plan: BILLING_PLAN_BY_ID[resolved.planId],
-    source: resolved.source,
+    source:
+      isShopifyAppPricingMode() &&
+      resolved.source === "current" &&
+      normalizePlanName(subscription.name) !==
+        normalizePlanName(BILLING_PLAN_BY_ID[resolved.planId].shopify_name)
+        ? ("shopify_app_pricing" as const)
+        : resolved.source,
   };
 }
 
@@ -642,10 +729,7 @@ function shopAdminStoreSlug(shop: string) {
   return slug;
 }
 
-export async function getEmbeddedAdminBillingReturnUrl(
-  admin: AdminClient,
-  shop: string,
-) {
+export async function getCurrentAppHandle(admin: AdminClient) {
   const response = await admin.graphql(`
     #graphql
     query StockDownSortCurrentAppHandle {
@@ -666,6 +750,14 @@ export async function getEmbeddedAdminBillingReturnUrl(
     throw new Error("Shopify did not return the current app handle.");
   }
 
+  return handle;
+}
+
+export async function getEmbeddedAdminBillingReturnUrl(
+  admin: AdminClient,
+  shop: string,
+) {
+  const handle = await getCurrentAppHandle(admin);
   const storeSlug = shopAdminStoreSlug(shop);
   return `https://admin.shopify.com/store/${encodeURIComponent(
     storeSlug,
@@ -677,6 +769,7 @@ export async function createSubscription(
   planId: PlanId,
   returnUrl: string,
 ) {
+  subscriptionStateCache.delete(admin);
   const plan = BILLING_PLAN_BY_ID[planId];
   if (!plan) {
     throw new Error(`Unknown billing plan: ${planId}`);
@@ -769,6 +862,7 @@ export async function cancelSubscription(
   admin: AdminClient,
   subscriptionId: string,
 ) {
+  subscriptionStateCache.delete(admin);
   const response = await admin.graphql(
     `#graphql
       mutation StockDownSortCancelSubscription($id: ID!) {
