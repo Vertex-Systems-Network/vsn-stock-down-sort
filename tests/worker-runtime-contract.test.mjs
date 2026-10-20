@@ -35,7 +35,7 @@ test("SSR and Worker entry stay Web-runtime compatible", () => {
   const worker = read("workers/app.js");
 
   assert.match(entry, /renderToReadableStream/);
-  assert.match(entry, /react-dom\/server\.browser/);
+  assert.match(entry, /react-dom\/server\.edge/);
   assert.doesNotMatch(entry, /PassThrough|renderToPipeableStream|@react-router\/node/);
 
   assert.match(worker, /createRequestHandler/);
