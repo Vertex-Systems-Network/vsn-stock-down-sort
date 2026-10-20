@@ -1,4 +1,7 @@
-import { renderToReadableStream } from "react-dom/server.browser";
+// The edge build streams on Workers and Node without React 19's browser
+// build's module-level MessageChannel, which keeps a Node server from
+// exiting on SIGTERM.
+import { renderToReadableStream } from "react-dom/server.edge";
 import { ServerRouter, type EntryContext } from "react-router";
 import { isbot } from "isbot";
 import { addDocumentResponseHeaders } from "./shopify.server";

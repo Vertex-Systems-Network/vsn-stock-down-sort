@@ -17,6 +17,14 @@ import {
   isShopifyAppPricingMode,
 } from "../services/shopify-app-pricing.server";
 
+// Apps on Shopify App Pricing cannot create charges with the Billing API;
+// Shopify rejects them and merchants choose plans on the hosted page instead.
+function isManagedPricingError(error: unknown) {
+  const message = error instanceof Error ? error.message : String(error ?? "");
+  return /shopify app pricing|managed pricing/i.test(message);
+}
+
+
 function isPlanId(value: string): value is PlanId {
   return value === "starter" || value === "growth" || value === "pro" || value === "unlimited";
 }
@@ -112,9 +120,7 @@ export async function action({ request }: ActionFunctionArgs) {
           );
         }
 
-        const confirmationUrl = getShopifyAppPricingPlanSelectionUrl(
-          session.shop,
-        );
+        const confirmationUrl = getShopifyAppPricingPlanSelectionUrl(session.shop);
 
         return Response.json({
           ok: true,
@@ -129,11 +135,19 @@ export async function action({ request }: ActionFunctionArgs) {
         session.shop,
       );
 
-      const result = await createSubscription(
-        admin,
-        requestedPlanId,
-        returnUrl,
-      );
+      let result: Awaited<ReturnType<typeof createSubscription>>;
+      try {
+        result = await createSubscription(admin, requestedPlanId, returnUrl);
+      } catch (error) {
+        if (!isManagedPricingError(error)) throw error;
+
+        return Response.json({
+          ok: true,
+          confirmationUrl: getShopifyAppPricingPlanSelectionUrl(session.shop),
+          planId: requestedPlanId,
+          billingMethod: "shopify_app_pricing",
+        });
+      }
 
       const confirmation = new URL(result.confirmationUrl);
       console.info("[billing] subscription confirmation created", {

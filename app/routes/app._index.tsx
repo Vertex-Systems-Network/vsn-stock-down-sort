@@ -531,30 +531,25 @@ export default function AppIndex() {
       <div id="collections-table" />
       <section className="vsn-collection-table-card" aria-busy={busy}>
         <div className="vsn-collection-filters">
-          <label className="vsn-filter-field">
-            <span>Search collections</span>
-            <input
-              type="search"
-              placeholder="Search collections"
-              value={query}
-              onChange={(event) => setQuery(event.currentTarget.value)}
-            />
-          </label>
+          <s-search-field
+            label="Search collections"
+            placeholder="Search collections"
+            value={query}
+            onInput={(event) => setQuery(event.currentTarget.value)}
+          />
 
-          <label className="vsn-filter-field">
-            <span>Status</span>
-            <select
-              value={statusFilter}
-              onChange={(event) =>
-                setStatusFilter(event.currentTarget.value as StatusFilter)
-              }
-            >
-              <option value="all">All statuses</option>
-              <option value="enabled">Enabled</option>
-              <option value="disabled">Disabled</option>
-              <option value="attention">Needs attention</option>
-            </select>
-          </label>
+          <s-select
+            label="Status"
+            value={statusFilter}
+            onChange={(event) =>
+              setStatusFilter(event.currentTarget.value as StatusFilter)
+            }
+          >
+            <s-option value="all">All statuses</s-option>
+            <s-option value="enabled">Enabled</s-option>
+            <s-option value="disabled">Disabled</s-option>
+            <s-option value="attention">Needs attention</s-option>
+          </s-select>
         </div>
 
         <div className="vsn-table-scroll">

@@ -35,7 +35,7 @@ test("SSR and Worker entry stay Web-runtime compatible", () => {
   const worker = read("workers/app.js");
 
   assert.match(entry, /renderToReadableStream/);
-  assert.match(entry, /react-dom\/server\.browser/);
+  assert.match(entry, /react-dom\/server\.edge/);
   assert.doesNotMatch(entry, /PassThrough|renderToPipeableStream|@react-router\/node/);
 
   assert.match(worker, /createRequestHandler/);
@@ -497,9 +497,9 @@ test("billing entitlement requires the exact current plan", () => {
   assert.match(billing, /export async function getAnyActiveSubscription/);
   assert.match(billing, /subscription\.status === "ACTIVE"/);
   assert.match(billing, /resolveSubscriptionPlan/);
-  assert.match(billing, /subscription\.name === plan\.shopify_name/);
+  assert.match(billing, /normalizePlanName\(plan\.shopify_name\)/);
   assert.match(billing, /subscription\.test === isBillingTestMode\(\)/);
-  assert.match(billing, /subscription\.trialDays === plan\.trial_days/);
+  assert.match(billing, /subscription\.test && Boolean\(context\.devStore\)/);
   assert.match(billing, /LEGACY_PLAN/);
   assert.match(billing, /replacementBehavior/);
   assert.match(billing, /pricingDetails/);
@@ -516,7 +516,7 @@ test("billing entitlement requires the exact current plan", () => {
   assert.doesNotMatch(api, /current\.subscription\.id !== subscriptionId/);
   assert.doesNotMatch(api, /Cancellation is blocked until it is reviewed/);
 
-  assert.match(plans, /getAnyActiveSubscription/);
+  assert.match(plans, /getSubscriptionState/);
   assert.match(plans, /Legacy subscription detected/);
   assert.match(plans, /A previous subscription no longer matches the current catalog/);
   assert.match(plans, /Cancel incompatible subscription/);
