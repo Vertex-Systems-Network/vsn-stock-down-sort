@@ -288,13 +288,11 @@ function shopAdminStoreSlug(shop: string) {
   return slug;
 }
 
-// Shopify's hosted plan selection page. The handle comes from
-// SHOPIFY_APP_HANDLE or, when given, from the Admin API.
-export function getShopifyAppPricingPlanSelectionUrl(
-  shop: string,
-  handle?: string,
-) {
-  const appHandle = handle?.trim() || process.env.SHOPIFY_APP_HANDLE?.trim();
+// Shopify's hosted plan selection page. The handle must be the canonical
+// Live app handle from SHOPIFY_APP_HANDLE: the handle the Admin API returns
+// produced a 404 for Shopify App Review.
+export function getShopifyAppPricingPlanSelectionUrl(shop: string) {
+  const appHandle = process.env.SHOPIFY_APP_HANDLE?.trim();
   if (!appHandle || !/^[a-z0-9][a-z0-9-]*$/.test(appHandle)) {
     throw new Error("SHOPIFY_APP_HANDLE must be a valid Shopify app handle.");
   }
