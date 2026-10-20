@@ -21,7 +21,7 @@ export const WORKSPACE_ROUTES: ReadonlyArray<{ to: string; label: string }> = [
   { to: "/app/support", label: "Help center" },
 ];
 
-export function Workspace({ children, appName }: WorkspaceProps) {
+export function Workspace({ children, appName, environment }: WorkspaceProps) {
   const { search } = useLocation();
   const navigation = useNavigation();
   const fetchers = useFetchers();
@@ -46,7 +46,14 @@ export function Workspace({ children, appName }: WorkspaceProps) {
         </main>
 
         <footer className="vsn-footer">
-          <span>{appName}</span>
+          <span>
+            {appName}{" "}
+            {environment !== "production" ? (
+              <s-badge tone="warning">
+                {environment === "staging" ? "Staging" : "Dev"}
+              </s-badge>
+            ) : null}
+          </span>
           <Link to={{ pathname: "/app/support", search }}>
             Help & troubleshooting
           </Link>

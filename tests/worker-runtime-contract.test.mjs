@@ -387,7 +387,7 @@ test("plans page uses the Metafields-style responsive workspace cards", () => {
   assert.match(plans, /Most popular/);
   assert.match(plans, /PageIntro/);
   assert.match(plans, /plan\.amount\.toFixed\(2\)/);
-  assert.match(workspace, /\.vsn-plan-grid/);
+  assert.match(workspace, /\.vsn-plan\.featured/);
   assert.doesNotMatch(plans, /window\.top\.location\.href/);
 });
 
