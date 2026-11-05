@@ -16,34 +16,35 @@ export type MailEnv = {
   SMTP_PASSWORD?: string;
 };
 
+// SMTP is used only when fully configured, so a half-finished setup keeps the EMAIL binding.
+function smtpConfigured(env: MailEnv | undefined) {
+  return Boolean(env?.SMTP_HOST?.trim() && env?.SMTP_USER?.trim() && env?.SMTP_PASSWORD);
+}
+
 /** SMTP (e.g. the hosting provider's mailbox) when configured, else the Cloudflare EMAIL binding. */
 export function hasMailTransport(env: MailEnv | undefined) {
-  return Boolean(env?.SMTP_HOST?.trim() || env?.EMAIL);
+  return Boolean(smtpConfigured(env) || env?.EMAIL);
 }
 
 export async function deliverEmail(env: MailEnv | undefined, message: OutboundEmail) {
-  const host = env?.SMTP_HOST?.trim();
-  if (!host) {
+  if (!env || !smtpConfigured(env)) {
     if (!env?.EMAIL) throw new Error("Hosted Worker is missing the EMAIL binding.");
     await env.EMAIL.send(message);
     return;
   }
 
-  const port = Number(env?.SMTP_PORT || 465);
-  const username = env?.SMTP_USER?.trim();
-  const password = env?.SMTP_PASSWORD;
-  if (!Number.isInteger(port) || port <= 0) throw new Error("SMTP_PORT is invalid.");
-  if (!username || !password) {
-    throw new Error("Hosted Worker is missing SMTP_USER or SMTP_PASSWORD.");
-  }
+  const host = env.SMTP_HOST!.trim();
+  const username = env.SMTP_USER!.trim();
+  const password = env.SMTP_PASSWORD!;
+  // Only implicit TLS: STARTTLS on other ports is opportunistic and could send the password in clear.
+  const port = Number(env.SMTP_PORT || 465);
+  if (port !== 465) throw new Error("SMTP_PORT must be 465 (implicit TLS).");
 
   await WorkerMailer.send(
     {
       host,
       port,
-      // 465 is implicit TLS; 587 upgrades with STARTTLS. Port 25 is blocked on Workers.
-      secure: port === 465,
-      startTls: port !== 465,
+      secure: true,
       credentials: { username, password },
       authType: ["plain", "login"],
     },

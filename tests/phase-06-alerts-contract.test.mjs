@@ -229,9 +229,12 @@ test("hosted email can use SMTP (hosting mailbox) or the Cloudflare EMAIL bindin
   const mail = read("app/services/mail.server.ts");
   const alerts = read("app/services/alerts.server.ts");
   const support = read("app/services/support.server.ts");
-  assert.match(mail, /if \(!host\) \{[\s\S]*env\.EMAIL\.send\(message\)/);
+  assert.match(mail, /if \(!env \|\| !smtpConfigured\(env\)\) \{[\s\S]*env\.EMAIL\.send\(message\)/);
+  assert.match(mail, /SMTP_HOST\?\.trim\(\) && env\?\.SMTP_USER\?\.trim\(\) && env\?\.SMTP_PASSWORD/);
+  assert.match(mail, /if \(port !== 465\) throw/);
+  assert.doesNotMatch(mail, /startTls/);
   assert.match(mail, /WorkerMailer\.send\(/);
-  assert.match(mail, /secure: port === 465/);
+  assert.match(mail, /secure: true/);
   assert.match(alerts, /await deliverEmail\(env, \{ to: recipient/);
   assert.match(support, /await deliverEmail\(env, \{ to, from/);
   for (const path of [
