@@ -220,4 +220,7 @@ test("alerts page shows a log of alert checks, recipients and delivery results",
   assert.match(route, /heading="Alert log"/);
   assert.match(route, /getAlertLog\(session\.shop\)/);
   assert.match(route, /Skipped \(cooldown\)/);
+  assert.match(route, /Not in your plan/);
+  assert.match(server, /deliveredCount: emailDeliveredCount/);
+  assert.match(server, /emailDeliveredCount = emailRecipientCount - partialFailures\.length/);
 });

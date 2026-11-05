@@ -106,7 +106,7 @@ function alertEventLabel(entry: AlertLogEntry) {
     return "Low stock checked (local, not sent)";
   }
   return entry.outcome === "ERROR"
-    ? "Low stock alert failed"
+    ? "Low stock checked (delivery issues)"
     : "Low stock alert checked";
 }
 
@@ -126,10 +126,20 @@ function channelLabel(value: unknown, showRecipients: boolean) {
     delivered?: boolean;
     error?: string | null;
     recipientCount?: unknown;
+    deliveredCount?: unknown;
+    skipReason?: unknown;
   };
   if (!channel.enabled) return "Off";
-  if (!channel.attempted) return channel.due ? "Not sent" : "Skipped (cooldown)";
-  const count = Number(channel.recipientCount) || 0;
+  if (!channel.attempted) {
+    if (channel.due) return "Not sent";
+    if (channel.skipReason === "not_in_plan") return "Not in your plan";
+    if (channel.skipReason === "not_configured") return "Not configured";
+    if (channel.skipReason === "cooldown") return "Skipped (cooldown)";
+    return "Not sent"; // older events without a recorded reason
+  }
+  // Older events have no deliveredCount; fall back to the attempted count.
+  const count =
+    Number(channel.deliveredCount ?? channel.recipientCount) || 0;
   const recipients =
     showRecipients && count
       ? ` to ${count} recipient${count === 1 ? "" : "s"}`

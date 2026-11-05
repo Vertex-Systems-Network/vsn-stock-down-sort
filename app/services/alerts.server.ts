@@ -439,6 +439,16 @@ export async function processLowStockAlert(
       now,
     );
 
+  // Why an enabled channel was not attempted, for the merchant-facing alert log.
+  const skipReason = (entitled: boolean, configured: boolean) =>
+    !entitled ? "not_in_plan" : !configured ? "not_configured" : "cooldown";
+  const emailSkipReason = skipReason(emailEntitled, emailRecipientCount > 0);
+  const slackSkipReason = skipReason(
+    slackEntitled,
+    Boolean(setting.slackWebhookCiphertext),
+  );
+  let emailDeliveredCount = 0;
+
   const channels = {
     email: {
       enabled: setting.emailEnabled,
@@ -474,6 +484,7 @@ export async function processLowStockAlert(
       channels.email.delivered = true;
       emailAttemptedAt = now;
       if (partialFailures.length) channels.email.error = partialFailures[0];
+      emailDeliveredCount = emailRecipientCount - partialFailures.length;
     } catch (error) {
       channels.email.error =
         error instanceof Error ? error.message : "Email delivery failed.";
@@ -555,6 +566,8 @@ export async function processLowStockAlert(
         error: channels.email.error,
         // Count only: ActivityEvent must not store recipient addresses.
         recipientCount: channels.email.attempted ? emailRecipientCount : 0,
+        deliveredCount: emailDeliveredCount,
+        skipReason: channels.email.due ? null : emailSkipReason,
       },
       slack: {
         enabled: channels.slack.enabled,
@@ -563,6 +576,7 @@ export async function processLowStockAlert(
         attempted: channels.slack.attempted,
         delivered: channels.slack.delivered,
         error: channels.slack.error,
+        skipReason: channels.slack.due ? null : slackSkipReason,
       },
     },
   });
