@@ -224,3 +224,23 @@ test("alerts page shows a log of alert checks, recipients and delivery results",
   assert.match(server, /deliveredCount: emailDeliveredCount/);
   assert.match(server, /emailDeliveredCount = emailRecipientCount - partialFailures\.length/);
 });
+
+test("hosted email can use SMTP (hosting mailbox) or the Cloudflare EMAIL binding", () => {
+  const mail = read("app/services/mail.server.ts");
+  const alerts = read("app/services/alerts.server.ts");
+  const support = read("app/services/support.server.ts");
+  assert.match(mail, /if \(!host\) \{[\s\S]*env\.EMAIL\.send\(message\)/);
+  assert.match(mail, /WorkerMailer\.send\(/);
+  assert.match(mail, /secure: port === 465/);
+  assert.match(alerts, /await deliverEmail\(env, \{ to: recipient/);
+  assert.match(support, /await deliverEmail\(env, \{ to, from/);
+  for (const path of [
+    ".github/workflows/cloudflare-staging-deploy.yml",
+    ".github/workflows/cloudflare-production-prepare.yml",
+  ]) {
+    const workflow = read(path);
+    for (const key of ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD"]) {
+      assert.ok(workflow.includes(`${key}: \${{ secrets.${key} }}`), `${path} ${key}`);
+    }
+  }
+});

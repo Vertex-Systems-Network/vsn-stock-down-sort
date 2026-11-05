@@ -1,6 +1,7 @@
 import { withPrismaClient } from "../db.server";
 import { getAppEnvironment } from "../environment.server";
 import { recordActivityEventSafe } from "./analytics.server";
+import { deliverEmail, hasMailTransport, type MailEnv } from "./mail.server";
 import {
   normalizeSupportRequestInput,
   type SupportEntitlement,
@@ -19,7 +20,7 @@ type EmailBindingLike = {
 
 type SupportContextLike = {
   cloudflare?: {
-    env?: {
+    env?: MailEnv & {
       EMAIL?: EmailBindingLike;
       ALERT_FROM_EMAIL?: string;
       SUPPORT_INBOX_EMAIL?: string;
@@ -80,8 +81,7 @@ async function notifySupportInbox(
   },
 ) {
   const env = cloudflareEnv(context);
-  const binding = env?.EMAIL;
-  if (!binding) {
+  if (!hasMailTransport(env)) {
     throw new Error("Hosted Worker is missing the EMAIL binding.");
   }
 
@@ -105,7 +105,7 @@ async function notifySupportInbox(
     `<p><strong>Subject:</strong> ${escapeHtml(request.subject)}</p>` +
     `<p>${escapeHtml(request.message).replaceAll("\n", "<br>")}</p>`;
 
-  await binding.send({ to, from, subject, text, html });
+  await deliverEmail(env, { to, from, subject, text, html });
 }
 
 const SUPPORT_REQUEST_RATE_LIMIT = Object.freeze({
