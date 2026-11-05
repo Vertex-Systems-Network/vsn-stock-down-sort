@@ -317,7 +317,8 @@ export default function PlansPage() {
           return (
             <article
               key={plan.id}
-              className={["vsn-plan", featured ? "featured" : ""]
+              aria-current={currentPlan ? "true" : undefined}
+              className={["vsn-plan", currentPlan ? "current" : featured ? "featured" : ""]
                 .filter(Boolean)
                 .join(" ")}
               aria-label={plan.name + " plan"}
@@ -420,8 +421,16 @@ export default function PlansPage() {
             <tr>
               <th scope="col">Capability</th>
               {BILLING_PLANS.map((plan) => (
-                <th scope="col" key={plan.id}>
+                <th
+                  scope="col"
+                  key={plan.id}
+                  className={activeKnownPlan?.id === plan.id ? "vsn-current-col" : undefined}
+                  aria-current={activeKnownPlan?.id === plan.id ? "true" : undefined}
+                >
                   {plan.name}
+                  {activeKnownPlan?.id === plan.id ? (
+                    <span className="vsn-current-badge">Current plan</span>
+                  ) : null}
                 </th>
               ))}
             </tr>

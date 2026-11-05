@@ -41,7 +41,7 @@ test("PHASE-07 publication scopes are explicit in all Shopify app configs", () =
   }
 });
 
-test("PHASE-07 publication scopes stay optional instead of entering runtime required scopes", () => {
+test("PHASE-07 publication scopes are runtime required scopes", () => {
   for (const path of [
     "wrangler.staging.jsonc",
     "wrangler.production.jsonc",
@@ -52,7 +52,7 @@ test("PHASE-07 publication scopes stay optional instead of entering runtime requ
     ".github/workflows/cloudflare-production-prepare.yml",
   ]) {
     const source = read(path);
-    assert.doesNotMatch(source, /SCOPES[^\n]*(?:read_publications|write_publications)/, path);
+    if (/SCOPES/.test(source)) assert.match(source, /SCOPES[^\n]*read_publications,write_publications/, path);
   }
 });
 

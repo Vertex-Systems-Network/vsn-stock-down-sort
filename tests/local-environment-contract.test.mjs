@@ -23,7 +23,7 @@ function setValidLocalEnv() {
   delete process.env.DIRECT_URL;
   process.env.SHOPIFY_API_KEY = "675de0e3834ce61a75473de19df457c4";
   process.env.SHOPIFY_API_SECRET = "local-secret";
-  process.env.SCOPES = "read_products,write_products,read_inventory,read_locations";
+  process.env.SCOPES = "read_products,write_products,read_inventory,read_locations,read_publications,write_publications";
   process.env.APP_ENV = "development";
   process.env.SHOPIFY_BILLING_TEST_MODE = "true";
 }
@@ -69,11 +69,12 @@ test("rejects Local scope drift that drops location access", () => {
   expectFailure("SCOPES must include read_locations");
 });
 
-test("publication permissions are optional for Local/Dev", () => {
+test("publication permissions are required for Local/Dev", () => {
   setValidLocalEnv();
   assert.doesNotThrow(() => validateLocalSqliteEnv());
   const localConfig = fs.readFileSync("shopify.app.local.toml", "utf8");
-  assert.match(localConfig, /optional_scopes = \["read_publications", "write_publications"\]/);
+  assert.doesNotMatch(localConfig, /optional_scopes/);
+  assert.ok(localConfig.includes("read_products,write_products,read_inventory,read_locations,read_publications,write_publications"));
 });
 
 test("rejects Neon account or project credentials in normal Local SQLite development", () => {
