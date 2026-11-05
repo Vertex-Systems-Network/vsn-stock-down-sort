@@ -415,6 +415,7 @@ export async function processLowStockAlert(
   const emailEntitled = optionIds.includes(PHASE6_OPTION_IDS.lowStockEmail);
   const slackEntitled = optionIds.includes(PHASE6_OPTION_IDS.slackAlerts);
   const emailRecipients = normalizeEmailRecipients(setting.emailRecipients);
+  const emailRecipientCount = emailRecipients.length;
 
   const emailDue =
     setting.emailEnabled &&
@@ -540,6 +541,7 @@ export async function processLowStockAlert(
       ? "Low-stock notification channels evaluated."
       : "Low-stock state evaluated locally without external delivery.",
     details: {
+      productTitle: product.title,
       inventory,
       threshold: setting.threshold,
       firstLowObservation,
@@ -551,6 +553,8 @@ export async function processLowStockAlert(
         attempted: channels.email.attempted,
         delivered: channels.email.delivered,
         error: channels.email.error,
+        // Count only: ActivityEvent must not store recipient addresses.
+        recipientCount: channels.email.attempted ? emailRecipientCount : 0,
       },
       slack: {
         enabled: channels.slack.enabled,
@@ -574,4 +578,39 @@ export async function processLowStockAlert(
     firstLowObservation,
     channels,
   };
+}
+
+const ALERT_LOG_ACTIONS = [
+  "alerts.low_stock_processed",
+  "alerts.low_stock_evaluated_local",
+  "alerts.settings_saved",
+];
+
+/** Recent alert evaluations and setting changes for the alerts page log. */
+export async function getAlertLog(shop: string, limit = 25) {
+  const events = await withPrismaClient((db) =>
+    db.activityEvent.findMany({
+      where: { shop, category: "alerts", action: { in: ALERT_LOG_ACTIONS } },
+      orderBy: [{ occurredAt: "desc" }, { id: "desc" }],
+      take: limit,
+    }),
+  );
+
+  return events.map((event) => {
+    let details: Record<string, unknown> = {};
+    try {
+      details = JSON.parse(event.details || "{}");
+    } catch {
+      // Older rows with unparseable details still show their summary.
+    }
+    return {
+      id: event.id,
+      action: event.action,
+      outcome: event.outcome,
+      summary: event.summary,
+      productId: event.entityId,
+      occurredAt: event.occurredAt.toISOString(),
+      details,
+    };
+  });
 }
