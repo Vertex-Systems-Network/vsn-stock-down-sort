@@ -12,6 +12,7 @@ import {
   PHASE6_OPTION_IDS,
 } from "../services/alerts";
 import {
+  getAlertLog,
   getAlertSetting,
   saveAlertSetting,
 } from "../services/alerts.server";
@@ -20,7 +21,10 @@ import { BrandBadge, BrandButton, BrandNotice, PageShell } from "../components/B
 export async function loader({ request }: LoaderFunctionArgs) {
   const { admin, session } = await authenticate.admin(request);
   const current = await getCurrentSubscriptionPlan(admin);
-  const setting = await getAlertSetting(session.shop);
+  const [setting, alertLog] = await Promise.all([
+    getAlertSetting(session.shop),
+    getAlertLog(session.shop),
+  ]);
   const optionIds = current?.plan.option_ids ?? [];
 
   return {
@@ -30,6 +34,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     canEmail: optionIds.includes(PHASE6_OPTION_IDS.lowStockEmail),
     canSlack: optionIds.includes(PHASE6_OPTION_IDS.slackAlerts),
     setting,
+    alertLog,
   };
 }
 
@@ -88,8 +93,65 @@ function cooldownLabel(minutes: number) {
   return `${minutes} minutes`;
 }
 
+type AlertLogEntry = {
+  action: string;
+  outcome: string;
+  summary: string | null;
+  details: Record<string, unknown>;
+};
+
+function alertEventLabel(entry: AlertLogEntry) {
+  if (entry.action === "alerts.settings_saved") return "Alert settings saved";
+  if (entry.action === "alerts.low_stock_evaluated_local") {
+    return "Low stock checked (local, not sent)";
+  }
+  return entry.outcome === "ERROR"
+    ? "Low stock checked (delivery issues)"
+    : "Low stock alert checked";
+}
+
+function alertProductLabel(details: Record<string, unknown>) {
+  if (typeof details.inventory !== "number") return "—";
+  const title =
+    typeof details.productTitle === "string" ? details.productTitle : "Product";
+  return `${title}: ${details.inventory} in stock (threshold ${details.threshold})`;
+}
+
+function channelLabel(value: unknown, showRecipients: boolean) {
+  if (!value || typeof value !== "object") return "—";
+  const channel = value as {
+    enabled?: boolean;
+    due?: boolean;
+    attempted?: boolean;
+    delivered?: boolean;
+    error?: string | null;
+    recipientCount?: unknown;
+    deliveredCount?: unknown;
+    skipReason?: unknown;
+  };
+  if (!channel.enabled) return "Off";
+  if (!channel.attempted) {
+    if (channel.due) return "Not sent";
+    if (channel.skipReason === "not_in_plan") return "Not in your plan";
+    if (channel.skipReason === "not_configured") return "Not configured";
+    if (channel.skipReason === "cooldown") return "Skipped (cooldown)";
+    return "Not sent"; // older events without a recorded reason
+  }
+  // Older events have no deliveredCount; fall back to the attempted count.
+  const count =
+    Number(channel.deliveredCount ?? channel.recipientCount) || 0;
+  const recipients =
+    showRecipients && count
+      ? ` to ${count} recipient${count === 1 ? "" : "s"}`
+      : "";
+  if (channel.delivered) {
+    return "Sent" + recipients + (channel.error ? ` (some failed: ${channel.error})` : "");
+  }
+  return "Failed" + recipients + (channel.error ? `: ${channel.error}` : "");
+}
+
 export default function AlertsPage() {
-  const { currentPlan, canEmail, canSlack, setting } =
+  const { currentPlan, canEmail, canSlack, setting, alertLog } =
     useLoaderData<typeof loader>();
   const actionData = useActionData<typeof action>();
   const navigation = useNavigation();
@@ -258,6 +320,46 @@ export default function AlertsPage() {
             </BrandButton>
           </s-stack>
         </Form>
+      </s-section>
+
+      <s-section heading="Alert log">
+        {alertLog.length === 0 ? (
+          <s-text>
+            No alerts yet. Each low-stock check and settings change will appear
+            here with its delivery result.
+          </s-text>
+        ) : (
+          <div className="vsn-table-wrap">
+            {visibleSetting.emailRecipients ? (
+              <s-text>
+                Current email recipients: {visibleSetting.emailRecipients}
+              </s-text>
+            ) : null}
+            <table className="vsn-comparison">
+              <caption>Latest {alertLog.length} alert events</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Time</th>
+                  <th scope="col">Event</th>
+                  <th scope="col">Product</th>
+                  <th scope="col">Email</th>
+                  <th scope="col">Slack</th>
+                </tr>
+              </thead>
+              <tbody>
+                {alertLog.map((entry) => (
+                  <tr key={entry.id}>
+                    <td>{new Date(entry.occurredAt).toLocaleString()}</td>
+                    <td>{alertEventLabel(entry)}</td>
+                    <td>{alertProductLabel(entry.details)}</td>
+                    <td>{channelLabel(entry.details.email, true)}</td>
+                    <td>{channelLabel(entry.details.slack, false)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </s-section>
 
       <s-section heading="Delivery behavior">

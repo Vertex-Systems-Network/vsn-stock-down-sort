@@ -209,3 +209,18 @@ test("Alerts UI is authenticated, plan-aware and never renders stored Slack plai
   assert.equal(route.includes("slackWebhookCiphertext"), false);
   assert.ok(nav.includes("/app/alerts"));
 });
+
+test("alerts page shows a log of alert checks, recipients and delivery results", () => {
+  const server = read("app/services/alerts.server.ts");
+  const route = read("app/routes/app.alerts.tsx");
+  assert.match(server, /export async function getAlertLog\(shop: string/);
+  assert.match(server, /category: "alerts", action: \{ in: ALERT_LOG_ACTIONS \}/);
+  assert.match(server, /recipientCount: channels\.email\.attempted \? emailRecipientCount : 0/);
+  assert.match(server, /productTitle: product\.title/);
+  assert.match(route, /heading="Alert log"/);
+  assert.match(route, /getAlertLog\(session\.shop\)/);
+  assert.match(route, /Skipped \(cooldown\)/);
+  assert.match(route, /Not in your plan/);
+  assert.match(server, /deliveredCount: emailDeliveredCount/);
+  assert.match(server, /emailDeliveredCount = emailRecipientCount - partialFailures\.length/);
+});
