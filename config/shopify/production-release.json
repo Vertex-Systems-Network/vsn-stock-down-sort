@@ -32,9 +32,9 @@
     "migrate_during_shopify_release": false,
     "require_migration_status_clean": true
   },
-  "authorized_version": "stock-down-sort-production-2cf6adef43eb-4",
-  "authorized_source_ref": "2cf6adef43ebe3b1292fa0af1c3d5b692c73efff",
-  "authorization_record": "User explicitly authorized Live deployment of the Staging-accepted a078ae76f06178991d97d482133abe2edf444c5e application code, and specifically withheld authorization for Shopify App Store review submission. Main commit 2cf6adef43ebe3b1292fa0af1c3d5b692c73efff differs from that source only in the environment-gates evidence file. Cloudflare Production Prepare #10 / run 38049376611 passed Worker upload, PostgreSQL migrations, queue and health. Production Readiness #11 / run 38049652143 passed. Shopify Production Candidate #4 / run 38049866420 created exact unreleased version stock-down-sort-production-2cf6adef43eb-4 after Live identity and Worker health checks. This record authorizes release of only that version to the existing Live app; it does not authorize a Shopify review submission.",
+  "authorized_version": "stock-down-sort-production-f80904e978f1-7",
+  "authorized_source_ref": "f80904e978f14c2c4a6be2bd390a666f606a9428",
+  "authorization_record": "User explicitly authorized the Live/Production release in the Claude session on 2026-10-20. Staging-accepted source 1750c3db1494431828dad981d9a0cdfebfe67c57 (Staging Runtime Acceptance #28 / run 39360433035) was promoted through PR #300 and bound to main by PR #301 (f80904e978f14c2c4a6be2bd390a666f606a9428). Cloudflare Production Prepare #13 / run 39361468293 passed. Shopify Production Candidate #7 / run 39361825895 created exact unreleased version stock-down-sort-production-f80904e978f1-7. Production Readiness was not run in this cycle. This authorizes only that version for the existing Live app; Shopify App Store submission remains separate.",
   "governance": {
     "promotion_order": [
       "local_dev",
@@ -49,32 +49,50 @@
   },
   "previous_release_record": {
     "workflow": "Shopify Production Release",
-    "run_number": 3,
-    "run_id": 37381556444,
+    "run_number": 6,
+    "run_id": 39169252230,
     "branch": "main",
-    "control_head_sha": "d9a0203043ecc95d0bab2977f6efd227ca8d0c9f",
-    "version": "stock-down-sort-production-14227a5f2603-3",
-    "source_ref": "14227a5f2603205aee3789b71494ee9380abb264",
+    "control_head_sha": "2b2116a5a110fe9141864dc18458802ca3fb5fb7",
+    "version": "stock-down-sort-production-08402249b2d1-6",
+    "source_ref": "08402249b2d1134677eb7af6b9665579cb805020",
     "release_step": "passed",
     "version_released_to_users": true,
-    "version_visible_after_release": true,
     "remote_app_name": "VSN | Stock Down Sort",
     "remote_name_verified_from_cli_output": true,
-    "workflow_conclusion": "success"
+    "production_worker_health": "passed",
+    "billing_contract": "four_plans_10_day_trials",
+    "workflow_conclusion": "success",
+    "shopify_review_submission_performed": false,
+    "version_visible_after_release": true
+  },
+  "candidate_record": {
+    "workflow": "Shopify Production Candidate",
+    "run_number": 7,
+    "run_id": 39361825895,
+    "branch": "main",
+    "source_ref": "f80904e978f14c2c4a6be2bd390a666f606a9428",
+    "version": "stock-down-sort-production-f80904e978f1-7",
+    "candidate_status": "released",
+    "production_worker_prepare_run_id": 39361468293,
+    "production_readiness_run_id": null,
+    "shopify_review_submission_authorized": false
   },
   "release_record": {
     "workflow": "Shopify Production Release",
-    "run_number": 4,
-    "run_id": 38050210445,
+    "run_number": 7,
+    "run_id": 39362180650,
     "branch": "main",
-    "control_head_sha": "34eaca08f0796abbbc2fedbf10ebb2874cb0c2b8",
-    "version": "stock-down-sort-production-2cf6adef43eb-4",
-    "source_ref": "2cf6adef43ebe3b1292fa0af1c3d5b692c73efff",
+    "control_head_sha": "c32d654c8d0387e0e3d5d0091ff240cdd447dce6",
+    "version": "stock-down-sort-production-f80904e978f1-7",
+    "source_ref": "f80904e978f14c2c4a6be2bd390a666f606a9428",
     "release_step": "passed",
     "version_released_to_users": true,
-    "version_visible_after_release": true,
     "remote_app_name": "VSN | Stock Down Sort",
     "remote_name_verified_from_cli_output": true,
-    "workflow_conclusion": "success"
+    "production_worker_health": "passed",
+    "billing_contract": "four_plans_10_day_trials",
+    "workflow_conclusion": "success",
+    "shopify_review_submission_performed": false,
+    "version_visible_after_release": true
   }
 }

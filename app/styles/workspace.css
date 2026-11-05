@@ -856,6 +856,24 @@ body {
   box-shadow: 0 0 0 2px #ebe9f7 inset;
 }
 
+.vsn-plan.current {
+  border-color: #1a7f4b;
+  background: #f1faf5;
+  box-shadow: 0 0 0 2px #1a7f4b inset;
+}
+
+.vsn-comparison .vsn-current-col {
+  background: #f1faf5;
+}
+
+.vsn-current-badge {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1a7f4b;
+}
+
 .vsn-plan-label {
   min-height: 34px;
   color: var(--vsn-accent);

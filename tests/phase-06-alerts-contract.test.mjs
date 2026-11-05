@@ -112,6 +112,9 @@ test("low-stock evaluation is live, cooldown-bound and isolates delivery errors"
   assert.ok(server.includes("channelDue("));
   assert.ok(server.includes("lastEmailAlertAt"));
   assert.ok(server.includes("lastSlackAlertAt"));
+  // Failed sends back off briefly instead of blocking the cooldown or retrying every webhook.
+  assert.equal((server.match(/failedSendStamp\(now, setting\.cooldownMinutes\)/g) ?? []).length, 2);
+  assert.match(server, /failures\.length === recipients\.length/);
   assert.ok(server.includes('getAppEnvironment() !== "development"'));
   assert.ok(server.includes("if (hosted && emailDue)"));
   assert.ok(server.includes("if (hosted && slackDue"));

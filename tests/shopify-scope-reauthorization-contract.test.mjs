@@ -3,7 +3,7 @@ import fs from "node:fs";
 import test from "node:test";
 
 const read = (path) => fs.readFileSync(path, "utf8");
-const requiredScopes = "read_products,write_products,read_inventory,read_locations";
+const requiredScopes = "read_products,write_products,read_inventory,read_locations,read_publications,write_publications";
 const publicationScopes = ["read_publications", "write_publications"];
 
 for (const [environment, path] of [
@@ -12,30 +12,26 @@ for (const [environment, path] of [
   ["Staging", "shopify.app.staging.toml"],
   ["Live", "shopify.app.production.toml"],
 ]) {
-  test(environment + " declares publication permissions as optional scopes", () => {
+  test(environment + " declares publication permissions as required scopes", () => {
     const config = read(path);
     assert.ok(config.includes('scopes = "' + requiredScopes + '"'));
-    assert.match(config, /optional_scopes = \["read_publications", "write_publications"\]/);
+    assert.doesNotMatch(config, /optional_scopes/);
     for (const scope of publicationScopes) assert.ok(config.includes(scope));
   });
 }
 
 test("app surfaces missing publication permissions and offers authorization", () => {
   const layout = read("app/routes/app.tsx");
-  const action = read("app/routes/app.permissions.tsx");
   const scopes = read("app/services/shopify-scopes.ts");
   assert.match(layout, /scopes\.query\(\)/);
   assert.match(layout, /missingPublicationScopes/);
   assert.match(layout, /Authorize Shopify access/);
-  assert.match(layout, /reauthorizationAction/);
-  assert.match(layout, /method="post"[^>]*reloadDocument/);
+  assert.match(layout, /\/admin\/oauth\/install\?client_id=/);
+  assert.match(layout, /window\.open\(reauthorizeUrl, "_top"\)/);
+  assert.doesNotMatch(layout, /reloadDocument/);
   assert.match(layout, /vsn-publication-permission-notice/);
-  assert.match(action, /authenticate\.admin\(request\)/);
-  assert.match(action, /scopes\.request\(\[\.\.\.PUBLICATION_SCOPES\]\)/);
-  assert.match(action, /Never accept scope names or redirect targets/);
   assert.match(scopes, /read_publications/);
   assert.match(scopes, /write_publications/);
-  assert.doesNotMatch(action, /formData\(\)/);
 });
 
 test("publication permission notice aligns with page content and leaves bottom spacing", () => {
@@ -47,7 +43,7 @@ test("publication permission notice aligns with page content and leaves bottom s
   assert.match(styles, /@media \(max-width: 900px\)[\s\S]*?\.vsn-publication-permission-notice\s*\{\s*inline-size:\s*calc\(100% - 20px\)/);
 });
 
-test("runtime required scopes exclude dynamically requested publication scopes", () => {
+test("runtime required scopes include publication scopes", () => {
   const paths = [
     ".github/workflows/app-validation.yml",
     ".github/workflows/cloudflare-staging-deploy.yml",
@@ -58,7 +54,6 @@ test("runtime required scopes exclude dynamically requested publication scopes",
   for (const path of paths) {
     const workflow = read(path);
     assert.ok(workflow.includes("SCOPES: " + requiredScopes), path);
-    assert.doesNotMatch(workflow, /SCOPES: [^\n]*read_publications/);
   }
 });
 

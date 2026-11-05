@@ -41,7 +41,7 @@ test("PHASE-07 publication scopes are explicit in all Shopify app configs", () =
   }
 });
 
-test("PHASE-07 publication scopes stay optional instead of entering runtime required scopes", () => {
+test("PHASE-07 publication scopes are runtime required scopes", () => {
   for (const path of [
     "wrangler.staging.jsonc",
     "wrangler.production.jsonc",
@@ -52,7 +52,7 @@ test("PHASE-07 publication scopes stay optional instead of entering runtime requ
     ".github/workflows/cloudflare-production-prepare.yml",
   ]) {
     const source = read(path);
-    assert.doesNotMatch(source, /SCOPES[^\n]*(?:read_publications|write_publications)/, path);
+    if (/SCOPES/.test(source)) assert.match(source, /SCOPES[^\n]*read_publications,write_publications/, path);
   }
 });
 
@@ -173,8 +173,7 @@ test("Commerce Contexts UI is authenticated, plan-aware and exposes scope/runtim
   assert.ok(route.includes("deleteContextVisibilityRule"));
   assert.ok(route.includes("read_publications"));
   assert.ok(route.includes("write_publications"));
-  assert.ok(route.includes("optional"));
-  assert.ok(route.includes("authorization action shown above"));
+  assert.ok(route.includes("granted when the app is installed or updated"));
   assert.ok(read("app/routes/app.tsx").includes("missingPublicationScopes"));
   assert.ok(route.includes("does not create Markets"));
   assert.ok(nav.includes("/app/contexts"));
