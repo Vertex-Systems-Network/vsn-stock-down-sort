@@ -52,6 +52,7 @@ jobs:
         with:
           ref: main
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Verify Staging acceptance gate
         shell: bash
@@ -59,7 +60,6 @@ jobs:
           set -euo pipefail
           python - <<PY
           import json, subprocess
-          subprocess.run(["git","fetch","origin","main","--depth=200"],check=True)
           gate=json.loads(subprocess.check_output(["git","show","origin/main:config/release/environment-gates.json"],text=True))
           staging=gate.get("staging") or {}
           if staging.get("status")!="accepted":
