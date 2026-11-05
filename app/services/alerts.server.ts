@@ -11,6 +11,7 @@ import {
   type AlertSettingInput,
 } from "./alerts";
 import { decryptSecret, encryptSecret } from "./secret-crypto.server";
+import { deliverEmail, hasMailTransport, type MailEnv } from "./mail.server";
 
 type AdminClient = {
   graphql: (
@@ -31,7 +32,7 @@ type EmailBindingLike = {
 
 type AlertContextLike = {
   cloudflare?: {
-    env?: {
+    env?: MailEnv & {
       EMAIL?: EmailBindingLike;
       ALERT_FROM_EMAIL?: string;
     };
@@ -237,10 +238,9 @@ async function sendEmailAlerts(
   threshold: number,
 ) {
   const env = cloudflareEnv(context);
-  const binding = env?.EMAIL;
   const from = env?.ALERT_FROM_EMAIL?.trim();
 
-  if (!binding) {
+  if (!hasMailTransport(env)) {
     throw new Error("Hosted Worker is missing the EMAIL binding.");
   }
   if (!from) {
@@ -260,7 +260,7 @@ async function sendEmailAlerts(
   const failures: string[] = [];
   for (const recipient of recipients) {
     try {
-      await binding.send({ to: recipient, from, subject, text, html });
+      await deliverEmail(env, { to: recipient, from, subject, text, html });
     } catch (error) {
       failures.push(error instanceof Error ? error.message : String(error));
     }
