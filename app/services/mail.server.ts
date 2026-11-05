@@ -1,5 +1,3 @@
-import { WorkerMailer } from "worker-mailer";
-
 export type OutboundEmail = {
   to: string;
   from: string;
@@ -40,6 +38,8 @@ export async function deliverEmail(env: MailEnv | undefined, message: OutboundEm
   const port = Number(env.SMTP_PORT || 465);
   if (port !== 465) throw new Error("SMTP_PORT must be 465 (implicit TLS).");
 
+  // Lazy: worker-mailer needs cloudflare:sockets, which the Node server (Cloud Dev, Docker) cannot load.
+  const { WorkerMailer } = await import("worker-mailer");
   await WorkerMailer.send(
     {
       host,
