@@ -48,6 +48,14 @@ type ProductAlertSource = {
 
 const DEFAULT_THRESHOLD = 5;
 const DEFAULT_COOLDOWN_MINUTES = 360;
+const FAILED_SEND_RETRY_MINUTES = 15;
+
+// A failed send is stamped so channelDue() retries after FAILED_SEND_RETRY_MINUTES
+// instead of waiting the full cooldown or retrying on every webhook.
+function failedSendStamp(now: Date, cooldownMinutes: number) {
+  const backoff = Math.min(FAILED_SEND_RETRY_MINUTES, cooldownMinutes);
+  return new Date(now.getTime() - (cooldownMinutes - backoff) * 60 * 1000);
+}
 
 function cloudflareEnv(context: unknown) {
   return (context as AlertContextLike | undefined)?.cloudflare?.env;
@@ -248,15 +256,17 @@ async function sendEmailAlerts(
     `at or below the configured threshold of ${threshold}.</p>` +
     `<p>Product handle: ${escapeHtml(product.handle)}</p>`;
 
+  // Send per recipient so one bad address cannot block or duplicate the others.
+  const failures: string[] = [];
   for (const recipient of recipients) {
-    await binding.send({
-      to: recipient,
-      from,
-      subject,
-      text,
-      html,
-    });
+    try {
+      await binding.send({ to: recipient, from, subject, text, html });
+    } catch (error) {
+      failures.push(error instanceof Error ? error.message : String(error));
+    }
   }
+  if (failures.length === recipients.length) throw new Error(failures[0]);
+  return failures;
 }
 
 async function sendSlackAlert(
@@ -453,7 +463,7 @@ export async function processLowStockAlert(
   if (hosted && emailDue) {
     channels.email.attempted = true;
     try {
-      await sendEmailAlerts(
+      const partialFailures = await sendEmailAlerts(
         context,
         emailRecipients,
         product,
@@ -461,10 +471,12 @@ export async function processLowStockAlert(
         setting.threshold,
       );
       channels.email.delivered = true;
-      emailAttemptedAt = now; // stamp only on success so failed sends retry
+      emailAttemptedAt = now;
+      if (partialFailures.length) channels.email.error = partialFailures[0];
     } catch (error) {
       channels.email.error =
         error instanceof Error ? error.message : "Email delivery failed.";
+      emailAttemptedAt = failedSendStamp(now, setting.cooldownMinutes);
     }
   }
 
@@ -479,10 +491,11 @@ export async function processLowStockAlert(
         setting.threshold,
       );
       channels.slack.delivered = true;
-      slackAttemptedAt = now; // stamp only on success so failed sends retry
+      slackAttemptedAt = now;
     } catch (error) {
       channels.slack.error =
         error instanceof Error ? error.message : "Slack delivery failed.";
+      slackAttemptedAt = failedSendStamp(now, setting.cooldownMinutes);
     }
   }
 

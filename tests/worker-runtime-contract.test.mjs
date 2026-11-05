@@ -1438,7 +1438,7 @@ test("billing gate preserves embedded Shopify auth context", () => {
 
   assert.match(
     app,
-    /const \{ admin, scopes, redirect: shopifyRedirect \} = await authenticate\.admin\(request\)/,
+    /const \{ admin, scopes, session, redirect: shopifyRedirect \} = await authenticate\.admin\(request\)/,
   );
   assert.match(app, /await scopes\.query\(\)/);
   assert.match(app, /return shopifyRedirect\("\/app\/plans"\)/);

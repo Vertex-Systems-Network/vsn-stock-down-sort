@@ -173,8 +173,7 @@ test("Commerce Contexts UI is authenticated, plan-aware and exposes scope/runtim
   assert.ok(route.includes("deleteContextVisibilityRule"));
   assert.ok(route.includes("read_publications"));
   assert.ok(route.includes("write_publications"));
-  assert.ok(route.includes("optional"));
-  assert.ok(route.includes("authorization action shown above"));
+  assert.ok(route.includes("granted when the app is installed or updated"));
   assert.ok(read("app/routes/app.tsx").includes("missingPublicationScopes"));
   assert.ok(route.includes("does not create Markets"));
   assert.ok(nav.includes("/app/contexts"));

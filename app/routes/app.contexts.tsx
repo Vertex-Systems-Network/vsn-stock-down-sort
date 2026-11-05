@@ -233,10 +233,9 @@ export default function CommerceContextsPage() {
           </s-stack>
 
           <BrandNotice tone="info">
-            Publication management uses Shopify&apos;s optional
-            read_publications and write_publications permissions. If this
-            install is missing them, use the authorization action shown above.
-            Your staff account must also be allowed to manage the relevant
+            Publication management uses Shopify&apos;s
+            read_publications and write_publications permissions, which are
+            granted when the app is installed or updated. Your staff account must also be allowed to manage the relevant
             catalogs and publications.
           </BrandNotice>
 

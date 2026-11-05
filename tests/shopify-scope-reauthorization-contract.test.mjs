@@ -26,7 +26,8 @@ test("app surfaces missing publication permissions and offers authorization", ()
   assert.match(layout, /scopes\.query\(\)/);
   assert.match(layout, /missingPublicationScopes/);
   assert.match(layout, /Authorize Shopify access/);
-  assert.match(layout, /shopify\.scopes\.request\(\[\.\.\.PUBLICATION_SCOPES\]\)/);
+  assert.match(layout, /\/admin\/oauth\/install\?client_id=/);
+  assert.match(layout, /window\.open\(reauthorizeUrl, "_top"\)/);
   assert.doesNotMatch(layout, /reloadDocument/);
   assert.match(layout, /vsn-publication-permission-notice/);
   assert.match(scopes, /read_publications/);

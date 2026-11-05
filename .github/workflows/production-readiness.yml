@@ -95,7 +95,7 @@ jobs:
             exit 1
           fi
 
-          if [ "$SCOPES" != "read_products,write_products,read_inventory,read_locations" ]; then
+          if [ "$SCOPES" != "read_products,write_products,read_inventory,read_locations,read_publications,write_publications" ]; then
             echo "Unexpected production required scopes." >&2
             exit 1
           fi

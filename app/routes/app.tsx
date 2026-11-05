@@ -1,9 +1,8 @@
 import type { HeadersFunction, LoaderFunctionArgs } from "react-router";
-import { Link, Outlet, useLoaderData, useRevalidator, useRouteError } from "react-router";
-import { useState } from "react";
+import { Link, Outlet, useLoaderData, useRouteError } from "react-router";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import { AppProvider } from "@shopify/shopify-app-react-router/react";
-import { NavMenu, useAppBridge } from "@shopify/app-bridge-react";
+import { NavMenu } from "@shopify/app-bridge-react";
 import { authenticate } from "../shopify.server";
 import { getCurrentSubscription } from "../services/billing.server";
 import { getAppEnvironment } from "../environment.server";
@@ -13,7 +12,7 @@ import { PUBLICATION_SCOPES } from "../services/shopify-scopes";
 import "../styles/workspace.css";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const { admin, scopes, redirect: shopifyRedirect } = await authenticate.admin(request);
+  const { admin, scopes, session, redirect: shopifyRedirect } = await authenticate.admin(request);
   const url = new URL(request.url);
   const grantedScopes = await scopes.query();
   const missingPublicationScopes = PUBLICATION_SCOPES.filter(
@@ -36,11 +35,16 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     apiKey: process.env.SHOPIFY_API_KEY || "",
     environment: getAppEnvironment(),
     missingPublicationScopes,
+    // Required scopes are granted via Shopify's managed install consent, which
+    // must open top-level; App Bridge scopes.request only handles optional scopes.
+    reauthorizeUrl:
+      "https://" + session.shop + "/admin/oauth/install?client_id=" +
+      encodeURIComponent(process.env.SHOPIFY_API_KEY || ""),
   };
 };
 
 export default function App() {
-  const { apiKey, environment, missingPublicationScopes } =
+  const { apiKey, environment, missingPublicationScopes, reauthorizeUrl } =
     useLoaderData<typeof loader>();
 
   return (
@@ -71,39 +75,18 @@ export default function App() {
                 <li key={scope}><code>{scope}</code></li>
               ))}
             </ul>
-            <AuthorizeScopesButton />
+            <BrandButton
+              type="button"
+              variant="primary"
+              onClick={() => window.open(reauthorizeUrl, "_top")}
+            >
+              Authorize Shopify access
+            </BrandButton>
           </BrandNotice>
         ) : null}
         <Outlet />
       </Workspace>
     </AppProvider>
-  );
-}
-
-// Embedded apps must request optional scopes through App Bridge; a server
-// redirect loads Shopify's grant page inside the iframe, which renders blank.
-function AuthorizeScopesButton() {
-  const shopify = useAppBridge();
-  const revalidator = useRevalidator();
-  const [error, setError] = useState<string | null>(null);
-
-  const authorize = async () => {
-    setError(null);
-    try {
-      const response = await shopify.scopes.request([...PUBLICATION_SCOPES]);
-      if (response.result === "granted-all") revalidator.revalidate();
-    } catch {
-      setError("Shopify could not open the permission request. Please try again.");
-    }
-  };
-
-  return (
-    <>
-      <BrandButton type="button" variant="primary" onClick={authorize}>
-        Authorize Shopify access
-      </BrandButton>
-      {error ? <p role="alert">{error}</p> : null}
-    </>
   );
 }
 
