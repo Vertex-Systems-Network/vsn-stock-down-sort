@@ -452,7 +452,6 @@ export async function processLowStockAlert(
 
   if (hosted && emailDue) {
     channels.email.attempted = true;
-    emailAttemptedAt = now;
     try {
       await sendEmailAlerts(
         context,
@@ -462,6 +461,7 @@ export async function processLowStockAlert(
         setting.threshold,
       );
       channels.email.delivered = true;
+      emailAttemptedAt = now; // stamp only on success so failed sends retry
     } catch (error) {
       channels.email.error =
         error instanceof Error ? error.message : "Email delivery failed.";
@@ -470,7 +470,6 @@ export async function processLowStockAlert(
 
   if (hosted && slackDue && setting.slackWebhookCiphertext) {
     channels.slack.attempted = true;
-    slackAttemptedAt = now;
     try {
       await sendSlackAlert(
         setting.slackWebhookCiphertext,
@@ -480,6 +479,7 @@ export async function processLowStockAlert(
         setting.threshold,
       );
       channels.slack.delivered = true;
+      slackAttemptedAt = now; // stamp only on success so failed sends retry
     } catch (error) {
       channels.slack.error =
         error instanceof Error ? error.message : "Slack delivery failed.";

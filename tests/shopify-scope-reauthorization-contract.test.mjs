@@ -22,20 +22,15 @@ for (const [environment, path] of [
 
 test("app surfaces missing publication permissions and offers authorization", () => {
   const layout = read("app/routes/app.tsx");
-  const action = read("app/routes/app.permissions.tsx");
   const scopes = read("app/services/shopify-scopes.ts");
   assert.match(layout, /scopes\.query\(\)/);
   assert.match(layout, /missingPublicationScopes/);
   assert.match(layout, /Authorize Shopify access/);
-  assert.match(layout, /reauthorizationAction/);
-  assert.match(layout, /method="post"[^>]*reloadDocument/);
+  assert.match(layout, /shopify\.scopes\.request\(\[\.\.\.PUBLICATION_SCOPES\]\)/);
+  assert.doesNotMatch(layout, /reloadDocument/);
   assert.match(layout, /vsn-publication-permission-notice/);
-  assert.match(action, /authenticate\.admin\(request\)/);
-  assert.match(action, /scopes\.request\(\[\.\.\.PUBLICATION_SCOPES\]\)/);
-  assert.match(action, /Never accept scope names or redirect targets/);
   assert.match(scopes, /read_publications/);
   assert.match(scopes, /write_publications/);
-  assert.doesNotMatch(action, /formData\(\)/);
 });
 
 test("publication permission notice aligns with page content and leaves bottom spacing", () => {

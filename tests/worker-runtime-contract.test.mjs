@@ -1443,7 +1443,6 @@ test("billing gate preserves embedded Shopify auth context", () => {
   assert.match(app, /await scopes\.query\(\)/);
   assert.match(app, /return shopifyRedirect\("\/app\/plans"\)/);
   assert.doesNotMatch(app, /throw redirect\(/);
-  assert.match(app, /for \(const key of \["shop", "host", "embedded"\]\)/);
 });
 
 

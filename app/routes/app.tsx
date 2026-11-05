@@ -1,8 +1,9 @@
 import type { HeadersFunction, LoaderFunctionArgs } from "react-router";
-import { Form, Link, Outlet, useLoaderData, useRouteError } from "react-router";
+import { Link, Outlet, useLoaderData, useRevalidator, useRouteError } from "react-router";
+import { useState } from "react";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import { AppProvider } from "@shopify/shopify-app-react-router/react";
-import { NavMenu } from "@shopify/app-bridge-react";
+import { NavMenu, useAppBridge } from "@shopify/app-bridge-react";
 import { authenticate } from "../shopify.server";
 import { getCurrentSubscription } from "../services/billing.server";
 import { getAppEnvironment } from "../environment.server";
@@ -18,12 +19,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const missingPublicationScopes = PUBLICATION_SCOPES.filter(
     (scope) => !grantedScopes.granted.includes(scope),
   );
-  const authParams = new URLSearchParams();
-  for (const key of ["shop", "host", "embedded"]) {
-    const value = url.searchParams.get(key);
-    if (value) authParams.set(key, value);
-  }
-  const reauthorizationAction = "/app/permissions" + (authParams.size ? "?" + authParams.toString() : "");
   const billingRoute =
     url.pathname.startsWith("/app/plans") ||
     url.pathname.startsWith("/app/api/subscription");
@@ -41,12 +36,11 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     apiKey: process.env.SHOPIFY_API_KEY || "",
     environment: getAppEnvironment(),
     missingPublicationScopes,
-    reauthorizationAction,
   };
 };
 
 export default function App() {
-  const { apiKey, environment, missingPublicationScopes, reauthorizationAction } =
+  const { apiKey, environment, missingPublicationScopes } =
     useLoaderData<typeof loader>();
 
   return (
@@ -77,16 +71,39 @@ export default function App() {
                 <li key={scope}><code>{scope}</code></li>
               ))}
             </ul>
-            <Form method="post" action={reauthorizationAction} reloadDocument>
-              <BrandButton type="submit" variant="primary">
-                Authorize Shopify access
-              </BrandButton>
-            </Form>
+            <AuthorizeScopesButton />
           </BrandNotice>
         ) : null}
         <Outlet />
       </Workspace>
     </AppProvider>
+  );
+}
+
+// Embedded apps must request optional scopes through App Bridge; a server
+// redirect loads Shopify's grant page inside the iframe, which renders blank.
+function AuthorizeScopesButton() {
+  const shopify = useAppBridge();
+  const revalidator = useRevalidator();
+  const [error, setError] = useState<string | null>(null);
+
+  const authorize = async () => {
+    setError(null);
+    try {
+      const response = await shopify.scopes.request([...PUBLICATION_SCOPES]);
+      if (response.result === "granted-all") revalidator.revalidate();
+    } catch {
+      setError("Shopify could not open the permission request. Please try again.");
+    }
+  };
+
+  return (
+    <>
+      <BrandButton type="button" variant="primary" onClick={authorize}>
+        Authorize Shopify access
+      </BrandButton>
+      {error ? <p role="alert">{error}</p> : null}
+    </>
   );
 }
 
