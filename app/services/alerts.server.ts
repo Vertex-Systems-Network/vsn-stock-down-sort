@@ -12,6 +12,7 @@ import {
 } from "./alerts";
 import { decryptSecret, encryptSecret } from "./secret-crypto.server";
 import { deliverEmail, hasMailTransport, type MailEnv } from "./mail.server";
+import { buildLowStockEmail } from "./alert-email";
 
 type AdminClient = {
   graphql: (
@@ -35,6 +36,7 @@ type AlertContextLike = {
     env?: MailEnv & {
       EMAIL?: EmailBindingLike;
       ALERT_FROM_EMAIL?: string;
+      SHOPIFY_APP_URL?: string;
     };
   };
 };
@@ -62,14 +64,6 @@ function cloudflareEnv(context: unknown) {
   return (context as AlertContextLike | undefined)?.cloudflare?.env;
 }
 
-function escapeHtml(value: string) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
 
 async function gql<T>(
   admin: AdminClient,
@@ -232,6 +226,7 @@ function channelDue(
 
 async function sendEmailAlerts(
   context: unknown,
+  shop: string,
   recipients: string[],
   product: ProductAlertSource,
   inventory: number,
@@ -247,14 +242,15 @@ async function sendEmailAlerts(
     throw new Error("Hosted Worker is missing ALERT_FROM_EMAIL.");
   }
 
-  const subject = `Low stock: ${product.title}`;
-  const text =
-    `${product.title} has ${inventory} item(s) in stock, at or below the configured threshold of ${threshold}.\n\n` +
-    `Product handle: ${product.handle}`;
-  const html =
-    `<p><strong>${escapeHtml(product.title)}</strong> has ${inventory} item(s) in stock, ` +
-    `at or below the configured threshold of ${threshold}.</p>` +
-    `<p>Product handle: ${escapeHtml(product.handle)}</p>`;
+  const { subject, text, html } = buildLowStockEmail({
+    shop,
+    appUrl: env?.SHOPIFY_APP_URL,
+    productId: product.id,
+    productTitle: product.title,
+    productHandle: product.handle,
+    inventory,
+    threshold,
+  });
 
   // Send per recipient so one bad address cannot block or duplicate the others.
   const failures: string[] = [];
@@ -476,6 +472,7 @@ export async function processLowStockAlert(
     try {
       const partialFailures = await sendEmailAlerts(
         context,
+        shop,
         emailRecipients,
         product,
         inventory,
