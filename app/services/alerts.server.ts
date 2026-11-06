@@ -592,6 +592,7 @@ export async function processLowStockAlert(
 }
 
 const ALERT_LOG_ACTIONS = [
+  "alerts.test_email_sent",
   "alerts.low_stock_processed",
   "alerts.low_stock_evaluated_local",
   "alerts.settings_saved",
@@ -624,4 +625,63 @@ export async function getAlertLog(shop: string, limit = 25) {
       details,
     };
   });
+}
+
+/** Sends a sample low-stock email to the saved recipients so merchants can verify delivery. */
+export async function sendTestAlertEmail(
+  shop: string,
+  context: unknown,
+  optionIds: readonly string[],
+) {
+  if (!optionIds.includes(PHASE6_OPTION_IDS.lowStockEmail)) {
+    throw new Error("Low-stock email alerts are not included in your plan.");
+  }
+  if (getAppEnvironment() === "development") {
+    throw new Error("Test emails are sent only from the hosted app.");
+  }
+  const setting = await withPrismaClient((db) =>
+    db.alertSetting.findUnique({ where: { shop } }),
+  );
+  const recipients = normalizeEmailRecipients(setting?.emailRecipients ?? "");
+  if (!recipients.length) {
+    throw new Error("Save at least one email recipient before sending a test.");
+  }
+
+  let error: string | null = null;
+  let failures: string[] = [];
+  try {
+    failures = await sendEmailAlerts(
+      context,
+      shop,
+      recipients,
+      { id: "", title: "Test alert: sample product", handle: "sample-product", totalInventory: 3, tracksInventory: true },
+      3,
+      setting?.threshold ?? DEFAULT_THRESHOLD,
+    );
+  } catch (caught) {
+    error = caught instanceof Error ? caught.message : "Email delivery failed.";
+  }
+  const deliveredCount = error ? 0 : recipients.length - failures.length;
+
+  await recordActivityEventSafe({
+    shop,
+    category: "alerts",
+    action: "alerts.test_email_sent",
+    outcome: error || failures.length ? "ERROR" : "SUCCESS",
+    source: "alert-settings",
+    summary: "Test alert email requested.",
+    details: {
+      email: {
+        enabled: true,
+        attempted: true,
+        delivered: !error,
+        error: error ?? failures[0] ?? null,
+        recipientCount: recipients.length,
+        deliveredCount,
+      },
+    },
+  });
+
+  if (error) throw new Error(`Test email failed: ${error}`);
+  return { deliveredCount, recipientCount: recipients.length };
 }

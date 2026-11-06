@@ -15,6 +15,7 @@ import {
   getAlertLog,
   getAlertSetting,
   saveAlertSetting,
+  sendTestAlertEmail,
 } from "../services/alerts.server";
 import { BrandBadge, BrandButton, BrandNotice, PageShell } from "../components/BrandUi";
 
@@ -38,7 +39,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   };
 }
 
-export async function action({ request }: ActionFunctionArgs) {
+export async function action({ request, context }: ActionFunctionArgs) {
   const { admin, session } = await authenticate.admin(request);
   const current = await getCurrentSubscriptionPlan(admin);
 
@@ -51,6 +52,27 @@ export async function action({ request }: ActionFunctionArgs) {
   }
 
   const formData = await request.formData();
+
+  if (formData.get("intent") === "test_email") {
+    try {
+      const result = await sendTestAlertEmail(
+        session.shop,
+        context,
+        current.plan.option_ids,
+      );
+      return {
+        ok: true,
+        heading: "Test email sent",
+        message: `Test alert sent to ${result.deliveredCount} of ${result.recipientCount} recipient(s). Check the inbox and the alert log below.`,
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        heading: "Test email failed",
+        message: error instanceof Error ? error.message : "Unable to send test email.",
+      };
+    }
+  }
 
   try {
     const setting = await saveAlertSetting(
@@ -102,6 +124,9 @@ type AlertLogEntry = {
 
 function alertEventLabel(entry: AlertLogEntry) {
   if (entry.action === "alerts.settings_saved") return "Alert settings saved";
+  if (entry.action === "alerts.test_email_sent") {
+    return entry.outcome === "ERROR" ? "Test email (delivery issues)" : "Test email sent";
+  }
   if (entry.action === "alerts.low_stock_evaluated_local") {
     return "Low stock checked (local, not sent)";
   }
@@ -196,7 +221,13 @@ export default function AlertsPage() {
       {actionData?.message ? (
         <BrandNotice
           tone={actionData.ok ? "success" : "critical"}
-          heading={actionData.ok ? "Settings saved" : "Unable to save"}
+          heading={
+            "heading" in actionData && actionData.heading
+              ? actionData.heading
+              : actionData.ok
+                ? "Settings saved"
+                : "Unable to save"
+          }
           dismissible
         >
           {actionData.message}
@@ -317,6 +348,16 @@ export default function AlertsPage() {
               disabled={busy}
             >
               Save alert settings
+            </BrandButton>
+            <BrandButton
+              type="submit"
+              name="intent"
+              value="test_email"
+              formNoValidate
+              loading={busy}
+              disabled={busy || !canEmail || !visibleSetting.emailRecipients}
+            >
+              Send test email
             </BrandButton>
           </s-stack>
         </Form>
