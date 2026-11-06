@@ -24,6 +24,7 @@ Use the existing `cloudflare-staging` GitHub Environment and keep all real crede
 - `SHOPIFY_API_SECRET`
 - `SHOPIFY_APP_AUTOMATION_TOKEN`
 - `ALERT_FROM_EMAIL`
+- Optional `SMTP_HOST`, `SMTP_PORT` (`465`), `SMTP_USER`, `SMTP_PASSWORD` — send hosted email through an SMTP mailbox instead of the Cloudflare `EMAIL` binding
 
 Do not copy Production credentials into Staging.
 

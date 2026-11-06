@@ -54,6 +54,7 @@ Staging and Production additionally require their isolated hosted values:
 - `DATABASE_URL` for pooled Neon runtime access
 - `DIRECT_URL` for direct Prisma migration/readiness access
 - `ALERT_FROM_EMAIL` for hosted low-stock email delivery
+- Optional `SMTP_HOST`, `SMTP_PORT` (`465`), `SMTP_USER`, `SMTP_PASSWORD` to send through an SMTP mailbox (app default); merchants can still set their own SMTP under Alerts → Email sender
 
 `DIRECT_URL` is not uploaded to the Cloudflare Worker. It remains restricted
 to hosted migration/readiness jobs.

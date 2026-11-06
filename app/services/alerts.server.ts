@@ -3,6 +3,8 @@ import { getAppEnvironment } from "../environment.server";
 import { getCurrentSubscriptionPlan } from "./billing.server";
 import { recordActivityEventSafe } from "./analytics.server";
 import {
+  CUSTOM_SMTP_PORT,
+  normalizeSmtpSettingInput,
   PHASE6_OPTION_IDS,
   assertAlertEntitlements,
   normalizeAlertSettingInput,
@@ -127,6 +129,12 @@ export async function getAlertSetting(shop: string) {
     emailRecipients: setting?.emailRecipients ?? "",
     slackEnabled: setting?.slackEnabled ?? false,
     slackWebhookConfigured: Boolean(setting?.slackWebhookCiphertext),
+    smtpCustom: Boolean(setting?.smtpHost && setting?.smtpPasswordCiphertext),
+    smtpHost: setting?.smtpHost ?? "",
+    smtpPort: setting?.smtpPort ?? CUSTOM_SMTP_PORT,
+    smtpUser: setting?.smtpUser ?? "",
+    smtpFromEmail: setting?.smtpFromEmail ?? "",
+    smtpPasswordConfigured: Boolean(setting?.smtpPasswordCiphertext),
     createdAt: setting?.createdAt ?? null,
     updatedAt: setting?.updatedAt ?? null,
   };
@@ -225,6 +233,30 @@ function channelDue(
   );
 }
 
+type CustomSmtpRecord = {
+  smtpHost: string | null;
+  smtpPort: number | null;
+  smtpUser: string | null;
+  smtpPasswordCiphertext: string | null;
+  smtpFromEmail: string | null;
+};
+
+async function customSmtpEnv(shop: string, smtp?: CustomSmtpRecord | null) {
+  if (!smtp?.smtpHost || !smtp.smtpUser || !smtp.smtpPasswordCiphertext || !smtp.smtpFromEmail) {
+    return null;
+  }
+  const password = await decryptSecret(smtp.smtpPasswordCiphertext, `smtp-password:${shop}`);
+  return {
+    from: smtp.smtpFromEmail,
+    env: {
+      SMTP_HOST: smtp.smtpHost,
+      SMTP_PORT: String(smtp.smtpPort ?? CUSTOM_SMTP_PORT),
+      SMTP_USER: smtp.smtpUser,
+      SMTP_PASSWORD: password,
+    },
+  };
+}
+
 async function sendEmailAlerts(
   context: unknown,
   shop: string,
@@ -233,9 +265,13 @@ async function sendEmailAlerts(
   inventory: number,
   threshold: number,
   test = false,
+  smtp?: CustomSmtpRecord | null,
 ) {
-  const env = cloudflareEnv(context);
-  const from = env?.ALERT_FROM_EMAIL?.trim();
+  const baseEnv = cloudflareEnv(context);
+  const custom = await customSmtpEnv(shop, smtp);
+  // Merchant SMTP replaces the app default (VSN mailbox / EMAIL binding) when fully configured.
+  const env = custom ? { ...baseEnv, ...custom.env } : baseEnv;
+  const from = custom ? custom.from : baseEnv?.ALERT_FROM_EMAIL?.trim();
 
   if (!hasMailTransport(env)) {
     throw new Error("Hosted Worker is missing the EMAIL binding.");
@@ -480,6 +516,8 @@ export async function processLowStockAlert(
         product,
         inventory,
         setting.threshold,
+        false,
+        setting,
       );
       channels.email.delivered = true;
       emailAttemptedAt = now;
@@ -676,6 +714,7 @@ export async function sendTestAlertEmail(
       threshold,
       threshold,
       true,
+      setting,
     );
   } catch (caught) {
     error = caught instanceof Error ? caught.message : "Email delivery failed.";
@@ -703,4 +742,56 @@ export async function sendTestAlertEmail(
 
   if (error) throw new Error(`Test email failed: ${error}`);
   return { deliveredCount, recipientCount: recipients.length, failure: failures[0] ?? null };
+}
+
+/** Saves or clears the shop's own SMTP server. Password is encrypted and never returned. */
+export async function saveSmtpSetting(
+  shop: string,
+  input: { host?: unknown; port?: unknown; user?: unknown; fromEmail?: unknown; password?: unknown },
+  optionIds: readonly string[],
+  useDefault: boolean,
+) {
+  if (!optionIds.includes(PHASE6_OPTION_IDS.lowStockEmail)) {
+    throw new Error("Low-stock email alerts are not included in your plan.");
+  }
+  const existing = await withPrismaClient((db) =>
+    db.alertSetting.findUnique({ where: { shop } }),
+  );
+
+  const data = useDefault
+    ? { smtpHost: null, smtpPort: null, smtpUser: null, smtpPasswordCiphertext: null, smtpFromEmail: null }
+    : await (async () => {
+        const smtp = normalizeSmtpSettingInput(input);
+        const password = String(input.password ?? "");
+        if (!password && !existing?.smtpPasswordCiphertext) {
+          throw new Error("SMTP password is required.");
+        }
+        if (password.length > 512) throw new Error("SMTP password is too long.");
+        return {
+          smtpHost: smtp.host,
+          smtpPort: smtp.port,
+          smtpUser: smtp.user,
+          smtpFromEmail: smtp.fromEmail,
+          smtpPasswordCiphertext: password
+            ? await encryptSecret(password, `smtp-password:${shop}`)
+            : existing!.smtpPasswordCiphertext,
+        };
+      })();
+
+  await withPrismaClient((db) =>
+    db.alertSetting.upsert({ where: { shop }, create: { shop, ...data }, update: data }),
+  );
+
+  await recordActivityEventSafe({
+    shop,
+    category: "alerts",
+    action: "alerts.settings_saved",
+    outcome: "SUCCESS",
+    source: "alert-settings",
+    summary: useDefault ? "Alert email switched to the default sender." : "Custom SMTP server saved.",
+    // No host, user or password in activity details.
+    details: { smtpCustom: !useDefault },
+  });
+
+  return getAlertSetting(shop);
 }

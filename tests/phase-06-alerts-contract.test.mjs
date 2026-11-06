@@ -262,3 +262,22 @@ test("alerts page can send a test email that is recorded in the alert log", () =
   assert.match(route, /formData\.get\("intent"\) === "test_email"/);
   assert.match(route, /Send test email/);
 });
+
+test("merchants can set their own SMTP server; the app sender stays the default", () => {
+  const server = read("app/services/alerts.server.ts");
+  const route = read("app/routes/app.alerts.tsx");
+  const schema = read("prisma/schema.prisma");
+  const cloud = read("prisma/cloud/schema.prisma");
+  for (const s of [schema, cloud]) {
+    assert.match(s, /smtpPasswordCiphertext String\?/);
+    assert.match(s, /smtpHost\s+String\?/);
+  }
+  assert.match(server, /encryptSecret\(password, `smtp-password:\$\{shop\}`\)/);
+  assert.match(server, /decryptSecret\(smtp\.smtpPasswordCiphertext, `smtp-password:\$\{shop\}`\)/);
+  assert.match(server, /const env = custom \? \{ \.\.\.baseEnv, \.\.\.custom\.env \} : baseEnv;/);
+  assert.match(server, /details: \{ smtpCustom: !useDefault \}/);
+  assert.doesNotMatch(server, /smtpPasswordCiphertext: setting/);
+  assert.match(route, /heading="Email sender"/);
+  assert.match(route, /name="smtpCustom"/);
+  assert.match(route, /formData\.get\("intent"\) === "smtp"/);
+});

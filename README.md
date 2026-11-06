@@ -288,6 +288,10 @@ The real credentials belong in GitHub Environments, not in committed files.
 - `ALERT_FROM_EMAIL`
 - `SUPPORT_INBOX_EMAIL`
 
+Optional — hosted email through an SMTP mailbox instead of the Cloudflare `EMAIL` binding (used when all of host, user and password are set; port must be 465):
+
+- `SMTP_HOST`, `SMTP_PORT` (`465`), `SMTP_USER`, `SMTP_PASSWORD`
+
 ### Production — GitHub Environment `cloudflare-production`
 
 - `CLOUDFLARE_API_TOKEN`
@@ -300,6 +304,8 @@ The real credentials belong in GitHub Environments, not in committed files.
 - `SHOPIFY_PARTNER_API_ACCESS_TOKEN`
 - `ALERT_FROM_EMAIL`
 - `SUPPORT_INBOX_EMAIL`
+
+Production accepts the same optional `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` secrets.
 
 `DIRECT_URL` is used for Prisma migration/readiness operations and is not uploaded to the Worker runtime. Staging sets `SHOPIFY_BILLING_MODE=manual_legacy` with test billing and does not require Partner API billing credentials. Production sets `SHOPIFY_BILLING_MODE=shopify_app_pricing`; the Live Partner organization/App GID are committed Worker vars and `SHOPIFY_PARTNER_API_ACCESS_TOKEN` remains a production secret.
 
@@ -336,6 +342,13 @@ The app declares:
   - `shop/redact`
 
 Shop-scoped persisted data is purged for uninstall / shop-redact lifecycle events.
+
+## Low-stock alert email
+
+- Branded HTML + plain-text email (`app/services/alert-email.ts`): app colors, VSN logo, centered layout, **Open product to update stock** link to Shopify admin, and a Vertex Systems Network company card (website, email, WhatsApp, LinkedIn). Images are served from `SHOPIFY_APP_URL` (`/vsn-mark.png`, `/email-whatsapp.png`, `/email-linkedin.png`).
+- Sender: the app default is the `SMTP_*` environment secrets when set, otherwise the Cloudflare `EMAIL` binding with `ALERT_FROM_EMAIL`. A merchant can override it per shop under **Alerts → Email sender** with any SMTP provider (port 465 only, public hostnames only, password encrypted with `encryptSecret`).
+- **Send test email** sends a `[Test]` alert to the saved recipients (one per shop every 2 minutes).
+- **Alert log** lists the latest 25 alert checks, tests and settings changes with per-channel results; recipient addresses and SMTP credentials are never written to activity events.
 
 ## Support requests
 
