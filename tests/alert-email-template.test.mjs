@@ -30,6 +30,10 @@ test("low-stock email is branded, escapes content and links to the product", () 
   assert.match(html, /Vertex Systems Network/);
   assert.match(html, /href="mailto:info@vertexsystemsnetwork\.com"/);
   assert.match(html, /href="https:\/\/vertexsystemsnetwork\.com"/);
+  assert.match(html, /href="https:\/\/wa\.me\/971558134857"/);
+  assert.match(html, /href="https:\/\/www\.linkedin\.com\/company\/vertexsystemsnetwork\/"/);
+  assert.match(html, /https:\/\/app\.example\/email-linkedin\.png/);
+  assert.match(text, /WhatsApp: \+971 55 813 4857/);
   assert.match(text, /--\nVSN \| Stock Down Sort\nVertex Systems Network\nhttps:\/\/vertexsystemsnetwork\.com/);
   assert.match(text, /Update stock: https:\/\/admin\.shopify\.com\/store\/demo-store\/products\/42/);
 });
