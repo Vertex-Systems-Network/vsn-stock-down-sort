@@ -1205,14 +1205,14 @@
   },
   "cloud_dev": {
     "status": "accepted",
-    "accepted_source_ref": "a14dcdb766aff23cec5cd78b99220db88d3738d7",
-    "accepted_at": "2026-11-05T23:28:10.781Z",
+    "accepted_source_ref": "891ecf7f586297c748409d03c179ff114ed705be",
+    "accepted_at": "2026-11-06T01:01:50.315Z",
     "evidence_record": {
       "verification_mode": "github_actions_cloud_sqlite_runtime",
       "credential_mode": "synthetic_ci_only",
       "merchant_runtime_acceptance": "pending_staging",
       "repository": "Vertex-Systems-Network/vsn-stock-down-sort",
-      "workflow_run_id": "42129172281",
+      "workflow_run_id": "42140763583",
       "workflow_run_attempt": "1",
       "database_provider": "sqlite",
       "prisma_validate": "passed",
@@ -1224,20 +1224,20 @@
       "billing_catalog": "passed",
       "contract_tests": "passed",
       "build": "passed",
-      "note": "Post-merge development run #1011 passed App Validation and Cloud Dev SQLite Runtime for PR #312 (hosting SMTP email) on top of 39db357 (PR #304 + #307). Hosted PostgreSQL and signed Shopify merchant acceptance remain required on Staging; no Staging promotion is claimed.",
-      "workflow_run_number": 1011,
-      "evidence_artifact": "cloud-dev-evidence-a14dcdb766aff23cec5cd78b99220db88d3738d7"
+      "note": "Post-merge development run #1020 passed App Validation and Cloud Dev SQLite Runtime for PR #316 (branded alert email) on top of a14dcdb (PR #312 + #304 + #307). Hosted PostgreSQL and signed Shopify merchant acceptance remain required on Staging; no Staging promotion is claimed.",
+      "workflow_run_number": 1020,
+      "evidence_artifact": "cloud-dev-evidence-891ecf7f586297c748409d03c179ff114ed705be"
     },
     "previous_acceptance": {
       "status": "accepted",
-      "accepted_source_ref": "39db357d111bd1e93bf85b4ce7ee96fa0ec4441e",
-      "accepted_at": "2026-11-05T22:27:09.013Z",
+      "accepted_source_ref": "a14dcdb766aff23cec5cd78b99220db88d3738d7",
+      "accepted_at": "2026-11-05T23:28:10.781Z",
       "evidence_record": {
         "verification_mode": "github_actions_cloud_sqlite_runtime",
         "credential_mode": "synthetic_ci_only",
         "merchant_runtime_acceptance": "pending_staging",
         "repository": "Vertex-Systems-Network/vsn-stock-down-sort",
-        "workflow_run_id": "42121276683",
+        "workflow_run_id": "42129172281",
         "workflow_run_attempt": "1",
         "database_provider": "sqlite",
         "prisma_validate": "passed",
@@ -1249,20 +1249,20 @@
         "billing_catalog": "passed",
         "contract_tests": "passed",
         "build": "passed",
-        "note": "Post-merge development run #1001 passed App Validation and Cloud Dev SQLite Runtime for PR #307 (alert log) on top of PR #304 (App Review 2.1.1 fixes). Hosted PostgreSQL and signed Shopify merchant acceptance remain required on Staging; no Staging promotion is claimed.",
-        "workflow_run_number": 1001,
-        "evidence_artifact": "cloud-dev-evidence-39db357d111bd1e93bf85b4ce7ee96fa0ec4441e"
+        "note": "Post-merge development run #1011 passed App Validation and Cloud Dev SQLite Runtime for PR #312 (hosting SMTP email) on top of 39db357 (PR #304 + #307). Hosted PostgreSQL and signed Shopify merchant acceptance remain required on Staging; no Staging promotion is claimed.",
+        "workflow_run_number": 1011,
+        "evidence_artifact": "cloud-dev-evidence-a14dcdb766aff23cec5cd78b99220db88d3738d7"
       },
       "previous_acceptance": {
         "status": "accepted",
-        "accepted_source_ref": "ec5efd56f561ca57fb163077c3becc9afadb7404",
-        "accepted_at": "2026-11-05T19:51:56.775Z",
+        "accepted_source_ref": "39db357d111bd1e93bf85b4ce7ee96fa0ec4441e",
+        "accepted_at": "2026-11-05T22:27:09.013Z",
         "evidence_record": {
           "verification_mode": "github_actions_cloud_sqlite_runtime",
           "credential_mode": "synthetic_ci_only",
           "merchant_runtime_acceptance": "pending_staging",
           "repository": "Vertex-Systems-Network/vsn-stock-down-sort",
-          "workflow_run_id": "42097652008",
+          "workflow_run_id": "42121276683",
           "workflow_run_attempt": "1",
           "database_provider": "sqlite",
           "prisma_validate": "passed",
@@ -1274,22 +1274,21 @@
           "billing_catalog": "passed",
           "contract_tests": "passed",
           "build": "passed",
-          "note": "Post-merge development run #992 passed App Validation and Cloud Dev SQLite Runtime for PR #304 (App Review 2.1.1: required publication scopes, alert retry, current-plan display). Hosted PostgreSQL and signed Shopify merchant acceptance remain required on Staging; no Staging promotion is claimed.",
-          "workflow_run_number": 992,
-          "evidence_artifact": "cloud-dev-evidence-ec5efd56f561ca57fb163077c3becc9afadb7404"
+          "note": "Post-merge development run #1001 passed App Validation and Cloud Dev SQLite Runtime for PR #307 (alert log) on top of PR #304 (App Review 2.1.1 fixes). Hosted PostgreSQL and signed Shopify merchant acceptance remain required on Staging; no Staging promotion is claimed.",
+          "workflow_run_number": 1001,
+          "evidence_artifact": "cloud-dev-evidence-39db357d111bd1e93bf85b4ce7ee96fa0ec4441e"
         },
         "previous_acceptance": {
           "status": "accepted",
-          "accepted_source_ref": "1750c3db1494431828dad981d9a0cdfebfe67c57",
-          "accepted_at": "2026-10-20T02:30:39Z",
+          "accepted_source_ref": "ec5efd56f561ca57fb163077c3becc9afadb7404",
+          "accepted_at": "2026-11-05T19:51:56.775Z",
           "evidence_record": {
             "verification_mode": "github_actions_cloud_sqlite_runtime",
             "credential_mode": "synthetic_ci_only",
             "merchant_runtime_acceptance": "pending_staging",
             "repository": "Vertex-Systems-Network/vsn-stock-down-sort",
-            "workflow_run_id": "39359141377",
+            "workflow_run_id": "42097652008",
             "workflow_run_attempt": "1",
-            "workflow_run_number": 973,
             "database_provider": "sqlite",
             "prisma_validate": "passed",
             "prisma_generate": "passed",
@@ -1300,21 +1299,22 @@
             "billing_catalog": "passed",
             "contract_tests": "passed",
             "build": "passed",
-            "evidence_artifact": "cloud-dev-evidence-1750c3db1494431828dad981d9a0cdfebfe67c57",
-            "note": "Post-merge development run #973 passed App Validation and Cloud Dev SQLite Runtime for PR #296 (hosted pricing URL uses only the canonical Live app handle; App Review 1.2.1 404). Hosted PostgreSQL and signed Shopify merchant acceptance remain required on Staging; no Staging promotion is claimed."
+            "note": "Post-merge development run #992 passed App Validation and Cloud Dev SQLite Runtime for PR #304 (App Review 2.1.1: required publication scopes, alert retry, current-plan display). Hosted PostgreSQL and signed Shopify merchant acceptance remain required on Staging; no Staging promotion is claimed.",
+            "workflow_run_number": 992,
+            "evidence_artifact": "cloud-dev-evidence-ec5efd56f561ca57fb163077c3becc9afadb7404"
           },
           "previous_acceptance": {
             "status": "accepted",
-            "accepted_source_ref": "df6f7335a16af4f01fd3a0f52514b2a8cd683333",
-            "accepted_at": "2026-10-20T02:06:17Z",
+            "accepted_source_ref": "1750c3db1494431828dad981d9a0cdfebfe67c57",
+            "accepted_at": "2026-10-20T02:30:39Z",
             "evidence_record": {
               "verification_mode": "github_actions_cloud_sqlite_runtime",
               "credential_mode": "synthetic_ci_only",
               "merchant_runtime_acceptance": "pending_staging",
               "repository": "Vertex-Systems-Network/vsn-stock-down-sort",
-              "workflow_run_id": "39356938053",
+              "workflow_run_id": "39359141377",
               "workflow_run_attempt": "1",
-              "workflow_run_number": 965,
+              "workflow_run_number": 973,
               "database_provider": "sqlite",
               "prisma_validate": "passed",
               "prisma_generate": "passed",
@@ -1325,21 +1325,21 @@
               "billing_catalog": "passed",
               "contract_tests": "passed",
               "build": "passed",
-              "evidence_artifact": "cloud-dev-evidence-df6f7335a16af4f01fd3a0f52514b2a8cd683333",
-              "note": "Post-merge development run #965 passed App Validation and Cloud Dev SQLite Runtime for PR #292 (original VSN workspace design restored with Polaris fields, React 19, Admin API plan resolution). Hosted PostgreSQL and signed Shopify merchant acceptance remain required on Staging; no Staging promotion is claimed."
+              "evidence_artifact": "cloud-dev-evidence-1750c3db1494431828dad981d9a0cdfebfe67c57",
+              "note": "Post-merge development run #973 passed App Validation and Cloud Dev SQLite Runtime for PR #296 (hosted pricing URL uses only the canonical Live app handle; App Review 1.2.1 404). Hosted PostgreSQL and signed Shopify merchant acceptance remain required on Staging; no Staging promotion is claimed."
             },
             "previous_acceptance": {
               "status": "accepted",
-              "accepted_source_ref": "937db7aaef482945a1612da0b38bf691f6ab00f0",
-              "accepted_at": "2026-10-20T01:39:59Z",
+              "accepted_source_ref": "df6f7335a16af4f01fd3a0f52514b2a8cd683333",
+              "accepted_at": "2026-10-20T02:06:17Z",
               "evidence_record": {
                 "verification_mode": "github_actions_cloud_sqlite_runtime",
                 "credential_mode": "synthetic_ci_only",
                 "merchant_runtime_acceptance": "pending_staging",
                 "repository": "Vertex-Systems-Network/vsn-stock-down-sort",
-                "workflow_run_id": "39354537565",
+                "workflow_run_id": "39356938053",
                 "workflow_run_attempt": "1",
-                "workflow_run_number": 960,
+                "workflow_run_number": 965,
                 "database_provider": "sqlite",
                 "prisma_validate": "passed",
                 "prisma_generate": "passed",
@@ -1350,21 +1350,21 @@
                 "billing_catalog": "passed",
                 "contract_tests": "passed",
                 "build": "passed",
-                "evidence_artifact": "cloud-dev-evidence-937db7aaef482945a1612da0b38bf691f6ab00f0",
-                "note": "Post-merge development run #960 passed App Validation and Cloud Dev SQLite Runtime for PR #290 (Polaris UI, React 19, Admin API plan resolution, Built for Shopify patterns). Hosted PostgreSQL and signed Shopify merchant acceptance remain required on Staging; no Staging promotion is claimed."
+                "evidence_artifact": "cloud-dev-evidence-df6f7335a16af4f01fd3a0f52514b2a8cd683333",
+                "note": "Post-merge development run #965 passed App Validation and Cloud Dev SQLite Runtime for PR #292 (original VSN workspace design restored with Polaris fields, React 19, Admin API plan resolution). Hosted PostgreSQL and signed Shopify merchant acceptance remain required on Staging; no Staging promotion is claimed."
               },
               "previous_acceptance": {
                 "status": "accepted",
-                "accepted_source_ref": "b99f3cd4c9f368b561dd5e6e701b81ffb29be507",
-                "accepted_at": "2026-10-19T18:09:00Z",
+                "accepted_source_ref": "937db7aaef482945a1612da0b38bf691f6ab00f0",
+                "accepted_at": "2026-10-20T01:39:59Z",
                 "evidence_record": {
                   "verification_mode": "github_actions_cloud_sqlite_runtime",
                   "credential_mode": "synthetic_ci_only",
                   "merchant_runtime_acceptance": "pending_staging",
                   "repository": "Vertex-Systems-Network/vsn-stock-down-sort",
-                  "workflow_run_id": "39299955090",
+                  "workflow_run_id": "39354537565",
                   "workflow_run_attempt": "1",
-                  "workflow_run_number": 945,
+                  "workflow_run_number": 960,
                   "database_provider": "sqlite",
                   "prisma_validate": "passed",
                   "prisma_generate": "passed",
@@ -1375,21 +1375,21 @@
                   "billing_catalog": "passed",
                   "contract_tests": "passed",
                   "build": "passed",
-                  "evidence_artifact": "cloud-dev-evidence-b99f3cd4c9f368b561dd5e6e701b81ffb29be507",
-                  "note": "Post-merge development run #945 passed App Validation and Cloud Dev SQLite Runtime for the Shopify reviewer pricing-route correction. Hosted PostgreSQL and signed Shopify merchant acceptance remain required on Staging; no Staging promotion is claimed."
+                  "evidence_artifact": "cloud-dev-evidence-937db7aaef482945a1612da0b38bf691f6ab00f0",
+                  "note": "Post-merge development run #960 passed App Validation and Cloud Dev SQLite Runtime for PR #290 (Polaris UI, React 19, Admin API plan resolution, Built for Shopify patterns). Hosted PostgreSQL and signed Shopify merchant acceptance remain required on Staging; no Staging promotion is claimed."
                 },
                 "previous_acceptance": {
                   "status": "accepted",
-                  "accepted_source_ref": "7be9647dd4aed44e24b6f2e93fa97b9229b152ea",
-                  "accepted_at": "2026-10-18T12:35:50Z",
+                  "accepted_source_ref": "b99f3cd4c9f368b561dd5e6e701b81ffb29be507",
+                  "accepted_at": "2026-10-19T18:09:00Z",
                   "evidence_record": {
                     "verification_mode": "github_actions_cloud_sqlite_runtime",
                     "credential_mode": "synthetic_ci_only",
                     "merchant_runtime_acceptance": "pending_staging",
                     "repository": "Vertex-Systems-Network/vsn-stock-down-sort",
-                    "workflow_run_id": "39127412486",
+                    "workflow_run_id": "39299955090",
                     "workflow_run_attempt": "1",
-                    "workflow_run_number": 927,
+                    "workflow_run_number": 945,
                     "database_provider": "sqlite",
                     "prisma_validate": "passed",
                     "prisma_generate": "passed",
@@ -1400,21 +1400,21 @@
                     "billing_catalog": "passed",
                     "contract_tests": "passed",
                     "build": "passed",
-                    "evidence_artifact": "cloud-dev-evidence-7be9647dd4aed44e24b6f2e93fa97b9229b152ea",
-                    "note": "Post-merge development run #927 passed App Validation and Cloud Dev SQLite Runtime for the VSN branding and Shopify-owned install entry update. Hosted PostgreSQL and signed Shopify merchant acceptance remain required on Staging; no Staging promotion is claimed."
+                    "evidence_artifact": "cloud-dev-evidence-b99f3cd4c9f368b561dd5e6e701b81ffb29be507",
+                    "note": "Post-merge development run #945 passed App Validation and Cloud Dev SQLite Runtime for the Shopify reviewer pricing-route correction. Hosted PostgreSQL and signed Shopify merchant acceptance remain required on Staging; no Staging promotion is claimed."
                   },
                   "previous_acceptance": {
                     "status": "accepted",
-                    "accepted_source_ref": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
-                    "accepted_at": "2026-10-17T22:44:49Z",
+                    "accepted_source_ref": "7be9647dd4aed44e24b6f2e93fa97b9229b152ea",
+                    "accepted_at": "2026-10-18T12:35:50Z",
                     "evidence_record": {
                       "verification_mode": "github_actions_cloud_sqlite_runtime",
                       "credential_mode": "synthetic_ci_only",
                       "merchant_runtime_acceptance": "pending_staging",
                       "repository": "Vertex-Systems-Network/vsn-stock-down-sort",
-                      "workflow_run_id": "39076105071",
+                      "workflow_run_id": "39127412486",
                       "workflow_run_attempt": "1",
-                      "workflow_run_number": 903,
+                      "workflow_run_number": 927,
                       "database_provider": "sqlite",
                       "prisma_validate": "passed",
                       "prisma_generate": "passed",
@@ -1425,21 +1425,21 @@
                       "billing_catalog": "passed",
                       "contract_tests": "passed",
                       "build": "passed",
-                      "evidence_artifact": "cloud-dev-evidence-0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
-                      "note": "Post-merge development run #903 passed validation and Cloud Dev SQLite Runtime for the guarded Staging deletion-race acceptance probe. Hosted PostgreSQL and controlled Staging merchant execution remain pending; no Staging promotion is claimed."
+                      "evidence_artifact": "cloud-dev-evidence-7be9647dd4aed44e24b6f2e93fa97b9229b152ea",
+                      "note": "Post-merge development run #927 passed App Validation and Cloud Dev SQLite Runtime for the VSN branding and Shopify-owned install entry update. Hosted PostgreSQL and signed Shopify merchant acceptance remain required on Staging; no Staging promotion is claimed."
                     },
                     "previous_acceptance": {
                       "status": "accepted",
-                      "accepted_source_ref": "2eb0cd105711d429883d5d2deb64a105d460a033",
-                      "accepted_at": "2026-10-12T00:46:45Z",
+                      "accepted_source_ref": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
+                      "accepted_at": "2026-10-17T22:44:49Z",
                       "evidence_record": {
                         "verification_mode": "github_actions_cloud_sqlite_runtime",
                         "credential_mode": "synthetic_ci_only",
                         "merchant_runtime_acceptance": "pending_staging",
                         "repository": "Vertex-Systems-Network/vsn-stock-down-sort",
-                        "workflow_run_id": "38189223011",
+                        "workflow_run_id": "39076105071",
                         "workflow_run_attempt": "1",
-                        "workflow_run_number": 871,
+                        "workflow_run_number": 903,
                         "database_provider": "sqlite",
                         "prisma_validate": "passed",
                         "prisma_generate": "passed",
@@ -1450,21 +1450,21 @@
                         "billing_catalog": "passed",
                         "contract_tests": "passed",
                         "build": "passed",
-                        "evidence_artifact": "cloud-dev-evidence-2eb0cd105711d429883d5d2deb64a105d460a033",
-                        "note": "Post-merge development App Validation and Cloud Dev SQLite Runtime passed for PR #251 and preceding config cleanup. Controlled Staging merchant race remains pending; no Staging promotion claimed."
+                        "evidence_artifact": "cloud-dev-evidence-0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
+                        "note": "Post-merge development run #903 passed validation and Cloud Dev SQLite Runtime for the guarded Staging deletion-race acceptance probe. Hosted PostgreSQL and controlled Staging merchant execution remain pending; no Staging promotion is claimed."
                       },
                       "previous_acceptance": {
                         "status": "accepted",
-                        "accepted_source_ref": "4575e001aa52b127c754292a19113af074bc623a",
-                        "accepted_at": "2026-10-12T00:18:37Z",
+                        "accepted_source_ref": "2eb0cd105711d429883d5d2deb64a105d460a033",
+                        "accepted_at": "2026-10-12T00:46:45Z",
                         "evidence_record": {
                           "verification_mode": "github_actions_cloud_sqlite_runtime",
                           "credential_mode": "synthetic_ci_only",
                           "merchant_runtime_acceptance": "pending_staging",
                           "repository": "Vertex-Systems-Network/vsn-stock-down-sort",
-                          "workflow_run_id": "38187399687",
+                          "workflow_run_id": "38189223011",
                           "workflow_run_attempt": "1",
-                          "workflow_run_number": 865,
+                          "workflow_run_number": 871,
                           "database_provider": "sqlite",
                           "prisma_validate": "passed",
                           "prisma_generate": "passed",
@@ -1475,21 +1475,21 @@
                           "billing_catalog": "passed",
                           "contract_tests": "passed",
                           "build": "passed",
-                          "evidence_artifact": "cloud-dev-evidence-4575e001aa52b127c754292a19113af074bc623a",
-                          "note": "Post-merge development run #865 passed App Validation and Cloud Dev SQLite Runtime for PRs #247 and #248. Merchant deletion-during-Sort-now race remains pending on Staging; no promotion is claimed."
+                          "evidence_artifact": "cloud-dev-evidence-2eb0cd105711d429883d5d2deb64a105d460a033",
+                          "note": "Post-merge development App Validation and Cloud Dev SQLite Runtime passed for PR #251 and preceding config cleanup. Controlled Staging merchant race remains pending; no Staging promotion claimed."
                         },
                         "previous_acceptance": {
                           "status": "accepted",
-                          "accepted_source_ref": "a078ae76f06178991d97d482133abe2edf444c5e",
-                          "accepted_at": "2026-10-10T11:07:59Z",
+                          "accepted_source_ref": "4575e001aa52b127c754292a19113af074bc623a",
+                          "accepted_at": "2026-10-12T00:18:37Z",
                           "evidence_record": {
                             "verification_mode": "github_actions_cloud_sqlite_runtime",
                             "credential_mode": "synthetic_ci_only",
                             "merchant_runtime_acceptance": "pending_staging",
                             "repository": "Vertex-Systems-Network/vsn-stock-down-sort",
-                            "workflow_run_id": "38047235895",
+                            "workflow_run_id": "38187399687",
                             "workflow_run_attempt": "1",
-                            "workflow_run_number": 807,
+                            "workflow_run_number": 865,
                             "database_provider": "sqlite",
                             "prisma_validate": "passed",
                             "prisma_generate": "passed",
@@ -1500,21 +1500,21 @@
                             "billing_catalog": "passed",
                             "contract_tests": "passed",
                             "build": "passed",
-                            "evidence_artifact": "cloud-dev-evidence-a078ae76f06178991d97d482133abe2edf444c5e",
-                            "note": "Post-merge development run #807 passed App Validation and actual SQLite runtime including the deleted-settings sort helpers. Staging source remains 030a884; no merchant deletion race is claimed."
+                            "evidence_artifact": "cloud-dev-evidence-4575e001aa52b127c754292a19113af074bc623a",
+                            "note": "Post-merge development run #865 passed App Validation and Cloud Dev SQLite Runtime for PRs #247 and #248. Merchant deletion-during-Sort-now race remains pending on Staging; no promotion is claimed."
                           },
                           "previous_acceptance": {
                             "status": "accepted",
-                            "accepted_source_ref": "030a884b594944aa78d81bfe538dc2c69e042002",
-                            "accepted_at": "2026-10-10T06:13:04Z",
+                            "accepted_source_ref": "a078ae76f06178991d97d482133abe2edf444c5e",
+                            "accepted_at": "2026-10-10T11:07:59Z",
                             "evidence_record": {
                               "verification_mode": "github_actions_cloud_sqlite_runtime",
                               "credential_mode": "synthetic_ci_only",
                               "merchant_runtime_acceptance": "pending_staging",
                               "repository": "Vertex-Systems-Network/vsn-stock-down-sort",
-                              "workflow_run_id": "38030101375",
+                              "workflow_run_id": "38047235895",
                               "workflow_run_attempt": "1",
-                              "workflow_run_number": 790,
+                              "workflow_run_number": 807,
                               "database_provider": "sqlite",
                               "prisma_validate": "passed",
                               "prisma_generate": "passed",
@@ -1525,21 +1525,21 @@
                               "billing_catalog": "passed",
                               "contract_tests": "passed",
                               "build": "passed",
-                              "targeted_issue_197_deletion_race": "passed",
-                              "evidence_artifact": "cloud-dev-evidence-030a884b594944aa78d81bfe538dc2c69e042002",
-                              "note": "PR #221 exact head merged to development; its deterministic regression covers deletion after settings lookup and verifies neither success nor error metadata writes recreate the purged row. Cloud Dev uses synthetic credentials and SQLite; signed Shopify Staging acceptance remains required."
+                              "evidence_artifact": "cloud-dev-evidence-a078ae76f06178991d97d482133abe2edf444c5e",
+                              "note": "Post-merge development run #807 passed App Validation and actual SQLite runtime including the deleted-settings sort helpers. Staging source remains 030a884; no merchant deletion race is claimed."
                             },
                             "previous_acceptance": {
                               "status": "accepted",
-                              "accepted_source_ref": "e938eb843489777e2c7197e27d20e49a1e0b2fa3",
-                              "accepted_at": "2026-10-09T01:06:55.339Z",
+                              "accepted_source_ref": "030a884b594944aa78d81bfe538dc2c69e042002",
+                              "accepted_at": "2026-10-10T06:13:04Z",
                               "evidence_record": {
                                 "verification_mode": "github_actions_cloud_sqlite_runtime",
                                 "credential_mode": "synthetic_ci_only",
                                 "merchant_runtime_acceptance": "pending_staging",
                                 "repository": "Vertex-Systems-Network/vsn-stock-down-sort",
-                                "workflow_run_id": "37868048021",
+                                "workflow_run_id": "38030101375",
                                 "workflow_run_attempt": "1",
+                                "workflow_run_number": 790,
                                 "database_provider": "sqlite",
                                 "prisma_validate": "passed",
                                 "prisma_generate": "passed",
@@ -1550,57 +1550,83 @@
                                 "billing_catalog": "passed",
                                 "contract_tests": "passed",
                                 "build": "passed",
-                                "health_url": "http://127.0.0.1:36237/healthz",
-                                "shopify_dev_health": {
-                                  "ok": true,
-                                  "service": "vsn-stock-down-sort",
-                                  "environment": "development",
-                                  "billingTestMode": true,
-                                  "billingMethod": "manual_legacy",
-                                  "database": "sqlite",
-                                  "sortQueue": {
-                                    "required": false,
-                                    "configured": false,
-                                    "ready": true,
-                                    "mode": "local-fallback"
+                                "targeted_issue_197_deletion_race": "passed",
+                                "evidence_artifact": "cloud-dev-evidence-030a884b594944aa78d81bfe538dc2c69e042002",
+                                "note": "PR #221 exact head merged to development; its deterministic regression covers deletion after settings lookup and verifies neither success nor error metadata writes recreate the purged row. Cloud Dev uses synthetic credentials and SQLite; signed Shopify Staging acceptance remains required."
+                              },
+                              "previous_acceptance": {
+                                "status": "accepted",
+                                "accepted_source_ref": "e938eb843489777e2c7197e27d20e49a1e0b2fa3",
+                                "accepted_at": "2026-10-09T01:06:55.339Z",
+                                "evidence_record": {
+                                  "verification_mode": "github_actions_cloud_sqlite_runtime",
+                                  "credential_mode": "synthetic_ci_only",
+                                  "merchant_runtime_acceptance": "pending_staging",
+                                  "repository": "Vertex-Systems-Network/vsn-stock-down-sort",
+                                  "workflow_run_id": "37868048021",
+                                  "workflow_run_attempt": "1",
+                                  "database_provider": "sqlite",
+                                  "prisma_validate": "passed",
+                                  "prisma_generate": "passed",
+                                  "prisma_migrate_deploy": "passed",
+                                  "sqlite_roundtrip": "passed",
+                                  "deletion_safe_write": "passed",
+                                  "runtime_health": "passed",
+                                  "billing_catalog": "passed",
+                                  "contract_tests": "passed",
+                                  "build": "passed",
+                                  "health_url": "http://127.0.0.1:36237/healthz",
+                                  "shopify_dev_health": {
+                                    "ok": true,
+                                    "service": "vsn-stock-down-sort",
+                                    "environment": "development",
+                                    "billingTestMode": true,
+                                    "billingMethod": "manual_legacy",
+                                    "database": "sqlite",
+                                    "sortQueue": {
+                                      "required": false,
+                                      "configured": false,
+                                      "ready": true,
+                                      "mode": "local-fallback"
+                                    },
+                                    "billingCatalog": {
+                                      "currencyCode": "USD",
+                                      "interval": "EVERY_30_DAYS",
+                                      "trialDays": 10,
+                                      "plans": [
+                                        {
+                                          "id": "starter",
+                                          "amount": 10.99,
+                                          "currencyCode": "USD",
+                                          "interval": "EVERY_30_DAYS",
+                                          "trialDays": 10
+                                        },
+                                        {
+                                          "id": "growth",
+                                          "amount": 19.99,
+                                          "currencyCode": "USD",
+                                          "interval": "EVERY_30_DAYS",
+                                          "trialDays": 10
+                                        },
+                                        {
+                                          "id": "pro",
+                                          "amount": 34.99,
+                                          "currencyCode": "USD",
+                                          "interval": "EVERY_30_DAYS",
+                                          "trialDays": 10
+                                        },
+                                        {
+                                          "id": "unlimited",
+                                          "amount": 70,
+                                          "currencyCode": "USD",
+                                          "interval": "EVERY_30_DAYS",
+                                          "trialDays": 10
+                                        }
+                                      ]
+                                    }
                                   },
-                                  "billingCatalog": {
-                                    "currencyCode": "USD",
-                                    "interval": "EVERY_30_DAYS",
-                                    "trialDays": 10,
-                                    "plans": [
-                                      {
-                                        "id": "starter",
-                                        "amount": 10.99,
-                                        "currencyCode": "USD",
-                                        "interval": "EVERY_30_DAYS",
-                                        "trialDays": 10
-                                      },
-                                      {
-                                        "id": "growth",
-                                        "amount": 19.99,
-                                        "currencyCode": "USD",
-                                        "interval": "EVERY_30_DAYS",
-                                        "trialDays": 10
-                                      },
-                                      {
-                                        "id": "pro",
-                                        "amount": 34.99,
-                                        "currencyCode": "USD",
-                                        "interval": "EVERY_30_DAYS",
-                                        "trialDays": 10
-                                      },
-                                      {
-                                        "id": "unlimited",
-                                        "amount": 70,
-                                        "currencyCode": "USD",
-                                        "interval": "EVERY_30_DAYS",
-                                        "trialDays": 10
-                                      }
-                                    ]
-                                  }
-                                },
-                                "note": "Cloud Dev verifies actual application code and fresh SQLite runtime; it does not authenticate a Shopify store or authorize billing. Signed Shopify acceptance is required on Staging."
+                                  "note": "Cloud Dev verifies actual application code and fresh SQLite runtime; it does not authenticate a Shopify store or authorize billing. Signed Shopify acceptance is required on Staging."
+                                }
                               }
                             }
                           }
