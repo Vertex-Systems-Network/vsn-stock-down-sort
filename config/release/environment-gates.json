@@ -868,7 +868,7 @@
     "accepted_main_ref": "3053400d2ec668b89b4bbd49431ad491ea816ac1"
   },
   "live": {
-    "status": "verification_required",
+    "status": "accepted",
     "authorized_source_ref": "4a47d8aabb759c0f24d0af624bd5c8ce89f6ac6b",
     "authorization_record": {
       "workflow": "Shopify Production Candidate",
@@ -877,7 +877,7 @@
       "branch": "main",
       "source_ref": "4a47d8aabb759c0f24d0af624bd5c8ce89f6ac6b",
       "version": "stock-down-sort-production-4a47d8aabb75-8",
-      "candidate_status": "unreleased",
+      "candidate_status": "released",
       "production_worker_health": "passed",
       "billing_contract": "four_plans_10_day_trials",
       "billing_test_mode": false,
@@ -899,7 +899,7 @@
       "branch": "main",
       "source_ref": "4a47d8aabb759c0f24d0af624bd5c8ce89f6ac6b",
       "version": "stock-down-sort-production-4a47d8aabb75-8",
-      "candidate_status": "unreleased",
+      "candidate_status": "released",
       "production_worker_health": "passed",
       "billing_contract": "four_plans_10_day_trials",
       "billing_test_mode": false,
@@ -1402,7 +1402,25 @@
         "shopify_review_submission_performed": false
       }
     },
-    "note": "Exact candidate stock-down-sort-production-4a47d8aabb75-8 authorized for the existing Live app; release pending Shopify Production Release."
+    "note": "Exact authorized Live version stock-down-sort-production-4a47d8aabb75-8 released successfully (Shopify Production Release #8).",
+    "release_record": {
+      "workflow": "Shopify Production Release",
+      "run_number": 8,
+      "run_id": 42151734203,
+      "branch": "main",
+      "control_head_sha": "d1e1f8a67f39aca1ab0dfa73ab0b477e8f288458",
+      "version": "stock-down-sort-production-4a47d8aabb75-8",
+      "source_ref": "4a47d8aabb759c0f24d0af624bd5c8ce89f6ac6b",
+      "release_step": "passed",
+      "version_released_to_users": true,
+      "released_version_visibility": "passed",
+      "remote_app_name": "VSN | Stock Down Sort",
+      "remote_name_verified_from_cli_output": true,
+      "production_worker_health": "passed",
+      "billing_contract": "four_plans_10_day_trials",
+      "workflow_conclusion": "success",
+      "shopify_review_submission_performed": false
+    }
   },
   "rules": {
     "promotion_order": [
@@ -1416,9 +1434,9 @@
     "missing_or_failed_evidence_blocks_promotion": true
   },
   "accepted_release": {
-    "production_version": "stock-down-sort-production-f80904e978f1-7",
-    "production_source_ref": "f80904e978f14c2c4a6be2bd390a666f606a9428",
-    "production_release_run_id": 39362180650
+    "production_version": "stock-down-sort-production-4a47d8aabb75-8",
+    "production_source_ref": "4a47d8aabb759c0f24d0af624bd5c8ce89f6ac6b",
+    "production_release_run_id": 42151734203
   },
   "development_promotion_lock": {
     "enabled": true,
