@@ -60,10 +60,13 @@ export async function action({ request, context }: ActionFunctionArgs) {
         context,
         current.plan.option_ids,
       );
+      const complete = result.deliveredCount === result.recipientCount;
       return {
-        ok: true,
-        heading: "Test email sent",
-        message: `Test alert sent to ${result.deliveredCount} of ${result.recipientCount} recipient(s). Check the inbox and the alert log below.`,
+        ok: complete,
+        heading: complete ? "Test email sent" : "Test email partly failed",
+        message:
+          `Test alert sent to ${result.deliveredCount} of ${result.recipientCount} recipient(s).` +
+          (result.failure ? ` Error: ${result.failure}` : " Check the inbox and the alert log below."),
       };
     } catch (error) {
       return {

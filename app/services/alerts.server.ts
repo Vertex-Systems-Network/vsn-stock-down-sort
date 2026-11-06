@@ -51,6 +51,7 @@ type ProductAlertSource = {
 
 const DEFAULT_THRESHOLD = 5;
 const DEFAULT_COOLDOWN_MINUTES = 360;
+const TEST_EMAIL_INTERVAL_MINUTES = 2;
 const FAILED_SEND_RETRY_MINUTES = 15;
 
 // A failed send is stamped so channelDue() retries after FAILED_SEND_RETRY_MINUTES
@@ -231,6 +232,7 @@ async function sendEmailAlerts(
   product: ProductAlertSource,
   inventory: number,
   threshold: number,
+  test = false,
 ) {
   const env = cloudflareEnv(context);
   const from = env?.ALERT_FROM_EMAIL?.trim();
@@ -250,6 +252,7 @@ async function sendEmailAlerts(
     productHandle: product.handle,
     inventory,
     threshold,
+    test,
   });
 
   // Send per recipient so one bad address cannot block or duplicate the others.
@@ -646,6 +649,21 @@ export async function sendTestAlertEmail(
   if (!recipients.length) {
     throw new Error("Save at least one email recipient before sending a test.");
   }
+  // Server-side throttle so the button cannot be used to flood the saved inboxes.
+  const recent = await withPrismaClient((db) =>
+    db.activityEvent.findFirst({
+      where: {
+        shop,
+        action: "alerts.test_email_sent",
+        occurredAt: { gte: new Date(Date.now() - TEST_EMAIL_INTERVAL_MINUTES * 60 * 1000) },
+      },
+      select: { id: true },
+    }),
+  );
+  if (recent) {
+    throw new Error(`Please wait ${TEST_EMAIL_INTERVAL_MINUTES} minutes between test emails.`);
+  }
+  const threshold = setting?.threshold ?? DEFAULT_THRESHOLD;
 
   let error: string | null = null;
   let failures: string[] = [];
@@ -654,9 +672,10 @@ export async function sendTestAlertEmail(
       context,
       shop,
       recipients,
-      { id: "", title: "Test alert: sample product", handle: "sample-product", totalInventory: 3, tracksInventory: true },
-      3,
-      setting?.threshold ?? DEFAULT_THRESHOLD,
+      { id: "", title: "Test alert: sample product", handle: "sample-product", totalInventory: threshold, tracksInventory: true },
+      threshold,
+      threshold,
+      true,
     );
   } catch (caught) {
     error = caught instanceof Error ? caught.message : "Email delivery failed.";
@@ -683,5 +702,5 @@ export async function sendTestAlertEmail(
   });
 
   if (error) throw new Error(`Test email failed: ${error}`);
-  return { deliveredCount, recipientCount: recipients.length };
+  return { deliveredCount, recipientCount: recipients.length, failure: failures[0] ?? null };
 }

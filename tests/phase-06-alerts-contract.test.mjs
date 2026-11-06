@@ -255,6 +255,8 @@ test("alerts page can send a test email that is recorded in the alert log", () =
   assert.match(server, /PHASE6_OPTION_IDS\.lowStockEmail[\s\S]*not included in your plan/);
   assert.match(server, /Save at least one email recipient before sending a test/);
   assert.match(server, /action: "alerts\.test_email_sent"/);
+  assert.match(server, /Please wait \$\{TEST_EMAIL_INTERVAL_MINUTES\} minutes between test emails/);
+  assert.match(route, /Test email partly failed/);
   assert.match(server, /"alerts\.test_email_sent",\n  "alerts\.low_stock_processed"/);
   assert.match(route, /name="intent"\s+value="test_email"/);
   assert.match(route, /formData\.get\("intent"\) === "test_email"/);
