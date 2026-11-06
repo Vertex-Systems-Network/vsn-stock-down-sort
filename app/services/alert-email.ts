@@ -59,7 +59,7 @@ export function buildLowStockEmail(input: LowStockEmailInput) {
     (productUrl ? `Update stock: ${productUrl}\n\n` : "") +
     `Product handle: ${input.productHandle}\nStore: ${input.shop}\n\n` +
     `--\n${COMPANY.product}\n${COMPANY.name}\n${COMPANY.website}\n${COMPANY.email}\n` +
-    `WhatsApp: ${COMPANY.whatsappDisplay}\nLinkedIn: ${COMPANY.linkedin}`;
+    `WhatsApp: ${COMPANY.whatsappDisplay} (${COMPANY.whatsapp})\nLinkedIn: ${COMPANY.linkedin}`;
 
   const button = productUrl
     ? `<tr><td align="center" style="padding:8px 32px 28px;text-align:center"><a href="${escapeHtml(productUrl)}" style="display:inline-block;background:${ACCENT};color:#ffffff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:8px">Open product to update stock</a></td></tr>`
