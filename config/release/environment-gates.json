@@ -64,7 +64,7 @@
       "local_and_live_configs_untouched": true,
       "version_run_id": 42147604767
     },
-    "note": "Exact 383c766 source (PR #322 test email + merchant SMTP + docs, PR #320 vCard, PR #316 branded email, PR #312 SMTP, PR #304 App Review fixes, PR #307 alert log) deployed and released to isolated Staging; signed Shopify runtime acceptance passed. Live remains gated by reviewed main promotion.",
+    "note": "Signed Staging acceptance for exact source 383c76622f0f82eb32ecfd90b96b4385ce663f74 (Staging Runtime Acceptance run #34) is recorded on reviewed main promotion 3053400d2ec668b89b4bbd49431ad491ea816ac1 (PR #326). Live production preparation may proceed through the required gates.",
     "previous_acceptance": {
       "status": "accepted",
       "accepted_source_ref": "891ecf7f586297c748409d03c179ff114ed705be",
@@ -825,7 +825,7 @@
     "accepted_source_ref": "383c76622f0f82eb32ecfd90b96b4385ce663f74",
     "accepted_at": "2026-11-06T02:09:01Z",
     "accepted_control_head_sha": "7be659487f6b8fab3adafbe2c9839e765019f7a0",
-    "accepted_on_branch": "development",
+    "accepted_on_branch": "main",
     "runtime_acceptance_record": {
       "workflow": "Staging Runtime Acceptance",
       "run_number": 34,
@@ -864,7 +864,8 @@
       "accepted_on_branch": "development",
       "note": "Signed Shopify Staging runtime acceptance passed for 383c766. Health, queue, four-plan billing catalog contract, Admin GraphQL, stored sessions, and the active Unlimited subscription were verified.",
       "run_id": 42148419382
-    }
+    },
+    "accepted_main_ref": "3053400d2ec668b89b4bbd49431ad491ea816ac1"
   },
   "live": {
     "status": "accepted",
