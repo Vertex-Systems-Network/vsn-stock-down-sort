@@ -79,7 +79,7 @@ test("hosted support notification uses configured inbox without hardcoded operat
   assert.ok(service.includes("EMAIL?: EmailBindingLike"));
   assert.ok(service.includes("SUPPORT_INBOX_EMAIL"));
   assert.ok(service.includes("ALERT_FROM_EMAIL"));
-  assert.ok(service.includes("await binding.send"));
+  assert.ok(service.includes("await deliverEmail(env,"));
   assert.ok(service.includes('notificationStatus: "DELIVERED"'));
   assert.ok(service.includes('notificationStatus: "FAILED"'));
   assert.ok(envExample.includes("SUPPORT_INBOX_EMAIL="));

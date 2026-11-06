@@ -41,9 +41,13 @@ jobs:
       SHOPIFY_APP_GID: "gid://shopify/App/405802811393"
       SHOPIFY_BILLING_MODE: shopify_app_pricing
       ALERT_FROM_EMAIL: ${{ secrets.ALERT_FROM_EMAIL }}
+      SMTP_HOST: ${{ secrets.SMTP_HOST }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
       SUPPORT_INBOX_EMAIL: ${{ secrets.SUPPORT_INBOX_EMAIL }}
       SHOPIFY_APP_URL: https://vsn-stock-down-sort-production.vertexsystemsnetwork.workers.dev
-      SCOPES: read_products,write_products,read_inventory,read_locations
+      SCOPES: read_products,write_products,read_inventory,read_locations,read_publications,write_publications
       SORT_QUEUE_NAME: vsn-stock-down-sort-production-sort-jobs
 
     steps:
@@ -52,6 +56,7 @@ jobs:
         with:
           ref: main
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Verify Staging acceptance gate
         shell: bash
@@ -59,7 +64,6 @@ jobs:
           set -euo pipefail
           python - <<PY
           import json, subprocess
-          subprocess.run(["git","fetch","origin","main","--depth=200"],check=True)
           gate=json.loads(subprocess.check_output(["git","show","origin/main:config/release/environment-gates.json"],text=True))
           staging=gate.get("staging") or {}
           if staging.get("status")!="accepted":
@@ -170,6 +174,10 @@ jobs:
           const payload = Object.fromEntries(
             required.map((key) => [key, process.env[key]]),
           );
+          // Optional SMTP transport (hosting mailbox); EMAIL binding is used when unset.
+          for (const key of ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD"]) {
+            if (process.env[key]) payload[key] = process.env[key];
+          }
           fs.writeFileSync(".worker-secrets.json", JSON.stringify(payload));
           NODE
           chmod 600 .worker-secrets.json

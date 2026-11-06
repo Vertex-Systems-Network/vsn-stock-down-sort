@@ -14,6 +14,8 @@ const REQUIRED_SCOPES = [
   "write_products",
   "read_inventory",
   "read_locations",
+  "read_publications",
+  "write_publications",
 ];
 
 const OPTION_EVIDENCE = {
@@ -199,7 +201,7 @@ test("every runtime option has module ownership, billing ownership, documentatio
   }
 });
 
-test("Shopify app identities declare required and optional scopes consistently", () => {
+test("Shopify app identities declare required scopes consistently", () => {
   for (const path of [
     "shopify.app.local.toml",
     "shopify.app.staging.toml",
@@ -209,21 +211,13 @@ test("Shopify app identities declare required and optional scopes consistently",
     for (const scope of REQUIRED_SCOPES) {
       assert.ok(config.includes(scope), `${path} missing required ${scope}`);
     }
-    assert.match(
-      config,
-      /optional_scopes = \["read_publications", "write_publications"\]/,
-      `${path} missing optional publication scopes`,
-    );
+    assert.doesNotMatch(config, /optional_scopes/, path);
   }
 
   const workflow = read(".github/workflows/app-validation.yml");
   for (const scope of REQUIRED_SCOPES) {
     assert.ok(workflow.includes(scope), `App Validation SCOPES missing ${scope}`);
   }
-  assert.doesNotMatch(
-    workflow,
-    /SCOPES:[^\n]*(?:read_publications|write_publications)/,
-  );
 });
 
 test("baseline plan options contain implementation and QA evidence in the AI option bank", () => {

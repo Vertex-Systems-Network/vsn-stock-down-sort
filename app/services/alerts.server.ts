@@ -3,6 +3,8 @@ import { getAppEnvironment } from "../environment.server";
 import { getCurrentSubscriptionPlan } from "./billing.server";
 import { recordActivityEventSafe } from "./analytics.server";
 import {
+  CUSTOM_SMTP_PORT,
+  normalizeSmtpSettingInput,
   PHASE6_OPTION_IDS,
   assertAlertEntitlements,
   normalizeAlertSettingInput,
@@ -11,6 +13,8 @@ import {
   type AlertSettingInput,
 } from "./alerts";
 import { decryptSecret, encryptSecret } from "./secret-crypto.server";
+import { deliverEmail, hasMailTransport, type MailEnv } from "./mail.server";
+import { buildLowStockEmail } from "./alert-email";
 
 type AdminClient = {
   graphql: (
@@ -31,9 +35,10 @@ type EmailBindingLike = {
 
 type AlertContextLike = {
   cloudflare?: {
-    env?: {
+    env?: MailEnv & {
       EMAIL?: EmailBindingLike;
       ALERT_FROM_EMAIL?: string;
+      SHOPIFY_APP_URL?: string;
     };
   };
 };
@@ -48,19 +53,20 @@ type ProductAlertSource = {
 
 const DEFAULT_THRESHOLD = 5;
 const DEFAULT_COOLDOWN_MINUTES = 360;
+const TEST_EMAIL_INTERVAL_MINUTES = 2;
+const FAILED_SEND_RETRY_MINUTES = 15;
+
+// A failed send is stamped so channelDue() retries after FAILED_SEND_RETRY_MINUTES
+// instead of waiting the full cooldown or retrying on every webhook.
+function failedSendStamp(now: Date, cooldownMinutes: number) {
+  const backoff = Math.min(FAILED_SEND_RETRY_MINUTES, cooldownMinutes);
+  return new Date(now.getTime() - (cooldownMinutes - backoff) * 60 * 1000);
+}
 
 function cloudflareEnv(context: unknown) {
   return (context as AlertContextLike | undefined)?.cloudflare?.env;
 }
 
-function escapeHtml(value: string) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
 
 async function gql<T>(
   admin: AdminClient,
@@ -123,6 +129,12 @@ export async function getAlertSetting(shop: string) {
     emailRecipients: setting?.emailRecipients ?? "",
     slackEnabled: setting?.slackEnabled ?? false,
     slackWebhookConfigured: Boolean(setting?.slackWebhookCiphertext),
+    smtpCustom: Boolean(setting?.smtpHost && setting?.smtpPasswordCiphertext),
+    smtpHost: setting?.smtpHost ?? "",
+    smtpPort: setting?.smtpPort ?? CUSTOM_SMTP_PORT,
+    smtpUser: setting?.smtpUser ?? "",
+    smtpFromEmail: setting?.smtpFromEmail ?? "",
+    smtpPasswordConfigured: Boolean(setting?.smtpPasswordCiphertext),
     createdAt: setting?.createdAt ?? null,
     updatedAt: setting?.updatedAt ?? null,
   };
@@ -221,42 +233,75 @@ function channelDue(
   );
 }
 
+type CustomSmtpRecord = {
+  smtpHost: string | null;
+  smtpPort: number | null;
+  smtpUser: string | null;
+  smtpPasswordCiphertext: string | null;
+  smtpFromEmail: string | null;
+};
+
+async function customSmtpEnv(shop: string, smtp?: CustomSmtpRecord | null) {
+  if (!smtp?.smtpHost || !smtp.smtpUser || !smtp.smtpPasswordCiphertext || !smtp.smtpFromEmail) {
+    return null;
+  }
+  const password = await decryptSecret(smtp.smtpPasswordCiphertext, `smtp-password:${shop}`);
+  return {
+    from: smtp.smtpFromEmail,
+    env: {
+      SMTP_HOST: smtp.smtpHost,
+      SMTP_PORT: String(smtp.smtpPort ?? CUSTOM_SMTP_PORT),
+      SMTP_USER: smtp.smtpUser,
+      SMTP_PASSWORD: password,
+    },
+  };
+}
+
 async function sendEmailAlerts(
   context: unknown,
+  shop: string,
   recipients: string[],
   product: ProductAlertSource,
   inventory: number,
   threshold: number,
+  test = false,
+  smtp?: CustomSmtpRecord | null,
 ) {
-  const env = cloudflareEnv(context);
-  const binding = env?.EMAIL;
-  const from = env?.ALERT_FROM_EMAIL?.trim();
+  const baseEnv = cloudflareEnv(context);
+  const custom = await customSmtpEnv(shop, smtp);
+  // Merchant SMTP replaces the app default (VSN mailbox / EMAIL binding) when fully configured.
+  const env = custom ? { ...baseEnv, ...custom.env } : baseEnv;
+  const from = custom ? custom.from : baseEnv?.ALERT_FROM_EMAIL?.trim();
 
-  if (!binding) {
+  if (!hasMailTransport(env)) {
     throw new Error("Hosted Worker is missing the EMAIL binding.");
   }
   if (!from) {
     throw new Error("Hosted Worker is missing ALERT_FROM_EMAIL.");
   }
 
-  const subject = `Low stock: ${product.title}`;
-  const text =
-    `${product.title} has ${inventory} item(s) in stock, at or below the configured threshold of ${threshold}.\n\n` +
-    `Product handle: ${product.handle}`;
-  const html =
-    `<p><strong>${escapeHtml(product.title)}</strong> has ${inventory} item(s) in stock, ` +
-    `at or below the configured threshold of ${threshold}.</p>` +
-    `<p>Product handle: ${escapeHtml(product.handle)}</p>`;
+  const { subject, text, html } = buildLowStockEmail({
+    shop,
+    appUrl: env?.SHOPIFY_APP_URL,
+    productId: product.id,
+    productTitle: product.title,
+    productHandle: product.handle,
+    inventory,
+    threshold,
+    test,
+  });
 
+  // Send per recipient so one bad address cannot block or duplicate the others.
+  const failures: string[] = [];
   for (const recipient of recipients) {
-    await binding.send({
-      to: recipient,
-      from,
-      subject,
-      text,
-      html,
-    });
+    try {
+      await deliverEmail(env, { to: recipient, from, subject, text, html });
+    } catch (error) {
+      failures.push(error instanceof Error ? error.message : String(error));
+    }
   }
+  if (failures.length === recipients.length) throw new Error(failures[0]);
+  return failures;
 }
 
 async function sendSlackAlert(
@@ -405,6 +450,7 @@ export async function processLowStockAlert(
   const emailEntitled = optionIds.includes(PHASE6_OPTION_IDS.lowStockEmail);
   const slackEntitled = optionIds.includes(PHASE6_OPTION_IDS.slackAlerts);
   const emailRecipients = normalizeEmailRecipients(setting.emailRecipients);
+  const emailRecipientCount = emailRecipients.length;
 
   const emailDue =
     setting.emailEnabled &&
@@ -427,6 +473,16 @@ export async function processLowStockAlert(
       setting.cooldownMinutes,
       now,
     );
+
+  // Why an enabled channel was not attempted, for the merchant-facing alert log.
+  const skipReason = (entitled: boolean, configured: boolean) =>
+    !entitled ? "not_in_plan" : !configured ? "not_configured" : "cooldown";
+  const emailSkipReason = skipReason(emailEntitled, emailRecipientCount > 0);
+  const slackSkipReason = skipReason(
+    slackEntitled,
+    Boolean(setting.slackWebhookCiphertext),
+  );
+  let emailDeliveredCount = 0;
 
   const channels = {
     email: {
@@ -452,25 +508,30 @@ export async function processLowStockAlert(
 
   if (hosted && emailDue) {
     channels.email.attempted = true;
-    emailAttemptedAt = now;
     try {
-      await sendEmailAlerts(
+      const partialFailures = await sendEmailAlerts(
         context,
+        shop,
         emailRecipients,
         product,
         inventory,
         setting.threshold,
+        false,
+        setting,
       );
       channels.email.delivered = true;
+      emailAttemptedAt = now;
+      if (partialFailures.length) channels.email.error = partialFailures[0];
+      emailDeliveredCount = emailRecipientCount - partialFailures.length;
     } catch (error) {
       channels.email.error =
         error instanceof Error ? error.message : "Email delivery failed.";
+      emailAttemptedAt = failedSendStamp(now, setting.cooldownMinutes);
     }
   }
 
   if (hosted && slackDue && setting.slackWebhookCiphertext) {
     channels.slack.attempted = true;
-    slackAttemptedAt = now;
     try {
       await sendSlackAlert(
         setting.slackWebhookCiphertext,
@@ -480,9 +541,11 @@ export async function processLowStockAlert(
         setting.threshold,
       );
       channels.slack.delivered = true;
+      slackAttemptedAt = now;
     } catch (error) {
       channels.slack.error =
         error instanceof Error ? error.message : "Slack delivery failed.";
+      slackAttemptedAt = failedSendStamp(now, setting.cooldownMinutes);
     }
   }
 
@@ -527,6 +590,7 @@ export async function processLowStockAlert(
       ? "Low-stock notification channels evaluated."
       : "Low-stock state evaluated locally without external delivery.",
     details: {
+      productTitle: product.title,
       inventory,
       threshold: setting.threshold,
       firstLowObservation,
@@ -538,6 +602,10 @@ export async function processLowStockAlert(
         attempted: channels.email.attempted,
         delivered: channels.email.delivered,
         error: channels.email.error,
+        // Count only: ActivityEvent must not store recipient addresses.
+        recipientCount: channels.email.attempted ? emailRecipientCount : 0,
+        deliveredCount: emailDeliveredCount,
+        skipReason: channels.email.due ? null : emailSkipReason,
       },
       slack: {
         enabled: channels.slack.enabled,
@@ -546,6 +614,7 @@ export async function processLowStockAlert(
         attempted: channels.slack.attempted,
         delivered: channels.slack.delivered,
         error: channels.slack.error,
+        skipReason: channels.slack.due ? null : slackSkipReason,
       },
     },
   });
@@ -561,4 +630,168 @@ export async function processLowStockAlert(
     firstLowObservation,
     channels,
   };
+}
+
+const ALERT_LOG_ACTIONS = [
+  "alerts.test_email_sent",
+  "alerts.low_stock_processed",
+  "alerts.low_stock_evaluated_local",
+  "alerts.settings_saved",
+];
+
+/** Recent alert evaluations and setting changes for the alerts page log. */
+export async function getAlertLog(shop: string, limit = 25) {
+  const events = await withPrismaClient((db) =>
+    db.activityEvent.findMany({
+      where: { shop, category: "alerts", action: { in: ALERT_LOG_ACTIONS } },
+      orderBy: [{ occurredAt: "desc" }, { id: "desc" }],
+      take: limit,
+    }),
+  );
+
+  return events.map((event) => {
+    let details: Record<string, unknown> = {};
+    try {
+      details = JSON.parse(event.details || "{}");
+    } catch {
+      // Older rows with unparseable details still show their summary.
+    }
+    return {
+      id: event.id,
+      action: event.action,
+      outcome: event.outcome,
+      summary: event.summary,
+      productId: event.entityId,
+      occurredAt: event.occurredAt.toISOString(),
+      details,
+    };
+  });
+}
+
+/** Sends a sample low-stock email to the saved recipients so merchants can verify delivery. */
+export async function sendTestAlertEmail(
+  shop: string,
+  context: unknown,
+  optionIds: readonly string[],
+) {
+  if (!optionIds.includes(PHASE6_OPTION_IDS.lowStockEmail)) {
+    throw new Error("Low-stock email alerts are not included in your plan.");
+  }
+  if (getAppEnvironment() === "development") {
+    throw new Error("Test emails are sent only from the hosted app.");
+  }
+  const setting = await withPrismaClient((db) =>
+    db.alertSetting.findUnique({ where: { shop } }),
+  );
+  const recipients = normalizeEmailRecipients(setting?.emailRecipients ?? "");
+  if (!recipients.length) {
+    throw new Error("Save at least one email recipient before sending a test.");
+  }
+  // Server-side throttle so the button cannot be used to flood the saved inboxes.
+  const recent = await withPrismaClient((db) =>
+    db.activityEvent.findFirst({
+      where: {
+        shop,
+        action: "alerts.test_email_sent",
+        occurredAt: { gte: new Date(Date.now() - TEST_EMAIL_INTERVAL_MINUTES * 60 * 1000) },
+      },
+      select: { id: true },
+    }),
+  );
+  if (recent) {
+    throw new Error(`Please wait ${TEST_EMAIL_INTERVAL_MINUTES} minutes between test emails.`);
+  }
+  const threshold = setting?.threshold ?? DEFAULT_THRESHOLD;
+
+  let error: string | null = null;
+  let failures: string[] = [];
+  try {
+    failures = await sendEmailAlerts(
+      context,
+      shop,
+      recipients,
+      { id: "", title: "Test alert: sample product", handle: "sample-product", totalInventory: threshold, tracksInventory: true },
+      threshold,
+      threshold,
+      true,
+      setting,
+    );
+  } catch (caught) {
+    error = caught instanceof Error ? caught.message : "Email delivery failed.";
+  }
+  const deliveredCount = error ? 0 : recipients.length - failures.length;
+
+  await recordActivityEventSafe({
+    shop,
+    category: "alerts",
+    action: "alerts.test_email_sent",
+    outcome: error || failures.length ? "ERROR" : "SUCCESS",
+    source: "alert-settings",
+    summary: "Test alert email requested.",
+    details: {
+      email: {
+        enabled: true,
+        attempted: true,
+        delivered: !error,
+        error: error ?? failures[0] ?? null,
+        recipientCount: recipients.length,
+        deliveredCount,
+      },
+    },
+  });
+
+  if (error) throw new Error(`Test email failed: ${error}`);
+  return { deliveredCount, recipientCount: recipients.length, failure: failures[0] ?? null };
+}
+
+/** Saves or clears the shop's own SMTP server. Password is encrypted and never returned. */
+export async function saveSmtpSetting(
+  shop: string,
+  input: { host?: unknown; port?: unknown; user?: unknown; fromEmail?: unknown; password?: unknown },
+  optionIds: readonly string[],
+  useDefault: boolean,
+) {
+  if (!optionIds.includes(PHASE6_OPTION_IDS.lowStockEmail)) {
+    throw new Error("Low-stock email alerts are not included in your plan.");
+  }
+  const existing = await withPrismaClient((db) =>
+    db.alertSetting.findUnique({ where: { shop } }),
+  );
+
+  const data = useDefault
+    ? { smtpHost: null, smtpPort: null, smtpUser: null, smtpPasswordCiphertext: null, smtpFromEmail: null }
+    : await (async () => {
+        const smtp = normalizeSmtpSettingInput(input);
+        const password = String(input.password ?? "");
+        if (!password && !existing?.smtpPasswordCiphertext) {
+          throw new Error("SMTP password is required.");
+        }
+        if (password.length > 512) throw new Error("SMTP password is too long.");
+        return {
+          smtpHost: smtp.host,
+          smtpPort: smtp.port,
+          smtpUser: smtp.user,
+          smtpFromEmail: smtp.fromEmail,
+          smtpPasswordCiphertext: password
+            ? await encryptSecret(password, `smtp-password:${shop}`)
+            : existing!.smtpPasswordCiphertext,
+        };
+      })();
+
+  await withPrismaClient((db) =>
+    db.alertSetting.upsert({ where: { shop }, create: { shop, ...data }, update: data }),
+  );
+
+  await recordActivityEventSafe({
+    shop,
+    category: "alerts",
+    action: "alerts.settings_saved",
+    outcome: "SUCCESS",
+    source: "alert-settings",
+    summary: useDefault ? "Alert email switched to the default sender." : "Custom SMTP server saved.",
+    // No host, user or password in activity details.
+    details: { smtpCustom: !useDefault },
+  });
+
+  return getAlertSetting(shop);
 }

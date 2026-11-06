@@ -36,7 +36,7 @@ jobs:
       ALERT_FROM_EMAIL: ${{ secrets.ALERT_FROM_EMAIL }}
       SUPPORT_INBOX_EMAIL: ${{ secrets.SUPPORT_INBOX_EMAIL }}
       SHOPIFY_APP_URL: https://vsn-stock-down-sort-staging.vertexsystemsnetwork.workers.dev
-      SCOPES: read_products,write_products,read_inventory,read_locations
+      SCOPES: read_products,write_products,read_inventory,read_locations,read_publications,write_publications
       SOURCE_REF: ${{ github.event.inputs.source_ref }}
 
     steps:
@@ -45,6 +45,7 @@ jobs:
         with:
           ref: development
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Verify Local/Dev acceptance and exact source ref
         shell: bash
@@ -55,8 +56,6 @@ jobs:
           source_ref=os.environ["SOURCE_REF"]
           if re.fullmatch(r"[0-9a-f]{40}", source_ref) is None:
               raise SystemExit("source_ref must be an exact 40-character Git commit SHA")
-          subprocess.run(["git","fetch","origin","development","--depth=200"],check=True)
-          subprocess.run(["git","fetch","origin",source_ref,"--depth=1"],check=True)
           subprocess.run(["git","merge-base","--is-ancestor",source_ref,"origin/development"],check=True)
           gate=json.loads(subprocess.check_output(["git","show","origin/development:config/release/environment-gates.json"],text=True))
           import sys
