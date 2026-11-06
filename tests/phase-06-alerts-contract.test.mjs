@@ -247,3 +247,37 @@ test("hosted email can use SMTP (hosting mailbox) or the Cloudflare EMAIL bindin
     }
   }
 });
+
+test("alerts page can send a test email that is recorded in the alert log", () => {
+  const server = read("app/services/alerts.server.ts");
+  const route = read("app/routes/app.alerts.tsx");
+  assert.match(server, /export async function sendTestAlertEmail\(/);
+  assert.match(server, /PHASE6_OPTION_IDS\.lowStockEmail[\s\S]*not included in your plan/);
+  assert.match(server, /Save at least one email recipient before sending a test/);
+  assert.match(server, /action: "alerts\.test_email_sent"/);
+  assert.match(server, /Please wait \$\{TEST_EMAIL_INTERVAL_MINUTES\} minutes between test emails/);
+  assert.match(route, /Test email partly failed/);
+  assert.match(server, /"alerts\.test_email_sent",\n  "alerts\.low_stock_processed"/);
+  assert.match(route, /name="intent"\s+value="test_email"/);
+  assert.match(route, /formData\.get\("intent"\) === "test_email"/);
+  assert.match(route, /Send test email/);
+});
+
+test("merchants can set their own SMTP server; the app sender stays the default", () => {
+  const server = read("app/services/alerts.server.ts");
+  const route = read("app/routes/app.alerts.tsx");
+  const schema = read("prisma/schema.prisma");
+  const cloud = read("prisma/cloud/schema.prisma");
+  for (const s of [schema, cloud]) {
+    assert.match(s, /smtpPasswordCiphertext String\?/);
+    assert.match(s, /smtpHost\s+String\?/);
+  }
+  assert.match(server, /encryptSecret\(password, `smtp-password:\$\{shop\}`\)/);
+  assert.match(server, /decryptSecret\(smtp\.smtpPasswordCiphertext, `smtp-password:\$\{shop\}`\)/);
+  assert.match(server, /const env = custom \? \{ \.\.\.baseEnv, \.\.\.custom\.env \} : baseEnv;/);
+  assert.match(server, /details: \{ smtpCustom: !useDefault \}/);
+  assert.doesNotMatch(server, /smtpPasswordCiphertext: setting/);
+  assert.match(route, /heading="Email sender"/);
+  assert.match(route, /name="smtpCustom"/);
+  assert.match(route, /formData\.get\("intent"\) === "smtp"/);
+});

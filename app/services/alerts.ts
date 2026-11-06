@@ -139,3 +139,51 @@ export function normalizeSlackWebhookUrl(value: unknown) {
   url.hash = "";
   return url.toString();
 }
+
+export type SmtpSettingInput = {
+  host: string;
+  port: number;
+  user: string;
+  fromEmail: string;
+};
+
+// Only implicit TLS on 465 is allowed so credentials never travel in clear text.
+export const CUSTOM_SMTP_PORT = 465;
+
+/**
+ * Validates a merchant SMTP server. The Worker connects to this host, so only
+ * public DNS hostnames are accepted (no IP literals, localhost or internal names).
+ */
+export function normalizeSmtpSettingInput(input: {
+  host?: unknown;
+  port?: unknown;
+  user?: unknown;
+  fromEmail?: unknown;
+}): SmtpSettingInput {
+  const host = String(input.host ?? "").trim().toLowerCase().replace(/\.$/, "");
+  const port = Number(String(input.port ?? CUSTOM_SMTP_PORT).trim() || CUSTOM_SMTP_PORT);
+  const user = String(input.user ?? "").trim();
+  const fromEmail = String(input.fromEmail ?? "").trim().toLowerCase();
+
+  const label = /^(?!-)[a-z0-9-]{1,63}(?<!-)$/;
+  const labels = host.split(".");
+  if (
+    host.length > 253 ||
+    labels.length < 2 ||
+    !labels.every((part) => label.test(part)) ||
+    /^\d+$/.test(labels[labels.length - 1]) ||
+    /(^|\.)(localhost|local|internal|lan|home|corp|localdomain)$/.test(host)
+  ) {
+    throw new Error("SMTP host must be a public hostname, for example smtp.example.com.");
+  }
+  if (port !== CUSTOM_SMTP_PORT) {
+    throw new Error("SMTP port must be 465 (SSL/TLS).");
+  }
+  if (!user || user.length > 254) {
+    throw new Error("SMTP username is required.");
+  }
+  if (fromEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fromEmail)) {
+    throw new Error("Enter a valid From email address for SMTP.");
+  }
+  return { host, port, user, fromEmail };
+}

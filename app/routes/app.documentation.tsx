@@ -72,9 +72,9 @@ const GUIDES: Guide[] = [
   },
   {
     name: "Low-stock email alerts",
-    what: "Tracks live Shopify inventory against your threshold and can notify the configured merchant email when stock becomes low.",
+    what: "Tracks live Shopify inventory against your threshold and emails the configured recipients a branded alert with a link to open the product in Shopify admin. Every check and delivery is listed in the Alerts page's alert log.",
     when: "Use this for products where replenishment or merchandising action should happen before inventory reaches zero.",
-    where: "Alerts → email settings and threshold.",
+    where: "Alerts → email settings, threshold, Email sender (optional own SMTP), Send test email and Alert log.",
     screen: "Alerts",
   },
   {
@@ -330,9 +330,9 @@ const BEGINNER_HOW_TO: Record<
     care: "A product handle is the short URL name, for example blue-shirt. A Shopify product GID is the product's Shopify ID.",
   },
   "Low-stock email alerts": {
-    steps: ["Open Alerts.", "Choose a low-stock threshold that makes sense for your products.", "Confirm the alert email address and save.", "Test with a safe product or wait for inventory to cross the threshold, then check the alert."],
-    result: "The configured email can be notified when tracked inventory reaches the threshold.",
-    care: "A threshold of 5 means stock at or below 5 is low; choose a value that gives your team time to restock.",
+    steps: ["Open Alerts.", "Choose a low-stock threshold that makes sense for your products.", "Turn on email alerts, add one recipient per line and save.", "Optional: under Email sender, turn on Use my own SMTP server and enter your provider's host, username, password and From email (port 465, SSL/TLS), then save.", "Click Send test email and confirm the test arrives.", "Check the Alert log to see each check, who was notified and any delivery error."],
+    result: "Recipients get a branded alert with an Open product to update stock button when tracked inventory reaches the threshold. By default the email comes from the VSN sender; with your own SMTP it comes from your mailbox.",
+    care: "A threshold of 5 means stock at or below 5 is low. The same product alerts again only after the cooldown. Your SMTP password is stored encrypted and never shown again; only port 465 is accepted so credentials are always sent over TLS. Test emails are limited to one every 2 minutes.",
   },
   "Pinned products": {
     steps: ["Open Collections and click Rules for a collection.", "Find Pinned products and select the products to protect.", "Arrange the pinned products in the priority order you want.", "Save, sort the collection, and check that pinned items appear ahead of normal sorting."],
@@ -612,7 +612,7 @@ export default function DocumentationPage() {
                 ["A collection did not move", "Make sure the collection is enabled, then use Sort now. Check the row for an Attention error and review exclusions/pins that may intentionally keep products fixed."],
                 ["A feature is disabled", "Open Plans and confirm your active tier includes the capability. VSN enforces entitlements on the server, so changing browser UI cannot unlock a higher-tier feature."],
                 ["Variants are still visible", "The storefront variant feature also needs the VSN theme app extension enabled in the Shopify theme editor."],
-                ["An alert did not arrive", "Check Alerts settings, the threshold, current inventory, and the configured hosted delivery channel. Local development does not claim external email delivery."],
+                ["An alert did not arrive", "Open Alerts and read the Alert log: it shows Sent, Skipped (cooldown), Not configured, Not in your plan or the exact delivery error. Use Send test email to check delivery. If you use your own SMTP server, confirm the host, username, password, From email and that port 465 is allowed. Local development does not send external email."],
                 ["Billing does not open", "Use the visible Continue to Shopify plan approval fallback link. If approval still fails, capture the fresh app terminal logs after the click."],
                 ["Need help from VSN", "Open Help center, submit a support request, and the server will attach the support priority from your active plan."],
               ].map(([title, body], index) => (

@@ -15,6 +15,8 @@ import {
   getAlertLog,
   getAlertSetting,
   saveAlertSetting,
+  saveSmtpSetting,
+  sendTestAlertEmail,
 } from "../services/alerts.server";
 import { BrandBadge, BrandButton, BrandNotice, PageShell } from "../components/BrandUi";
 
@@ -38,7 +40,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   };
 }
 
-export async function action({ request }: ActionFunctionArgs) {
+export async function action({ request, context }: ActionFunctionArgs) {
   const { admin, session } = await authenticate.admin(request);
   const current = await getCurrentSubscriptionPlan(admin);
 
@@ -51,6 +53,61 @@ export async function action({ request }: ActionFunctionArgs) {
   }
 
   const formData = await request.formData();
+
+  if (formData.get("intent") === "smtp") {
+    try {
+      const setting = await saveSmtpSetting(
+        session.shop,
+        {
+          host: formData.get("smtpHost"),
+          port: formData.get("smtpPort"),
+          user: formData.get("smtpUser"),
+          fromEmail: formData.get("smtpFromEmail"),
+          password: formData.get("smtpPassword"),
+        },
+        current.plan.option_ids,
+        formData.get("smtpCustom") !== "on",
+      );
+      return {
+        ok: true,
+        heading: "Email sender saved",
+        message: setting.smtpCustom
+          ? "Alert emails will be sent through your SMTP server. Use Send test email to check it."
+          : "Alert emails will be sent from the default VSN sender.",
+        setting,
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        heading: "Unable to save email sender",
+        message: error instanceof Error ? error.message : "Unable to save SMTP settings.",
+      };
+    }
+  }
+
+  if (formData.get("intent") === "test_email") {
+    try {
+      const result = await sendTestAlertEmail(
+        session.shop,
+        context,
+        current.plan.option_ids,
+      );
+      const complete = result.deliveredCount === result.recipientCount;
+      return {
+        ok: complete,
+        heading: complete ? "Test email sent" : "Test email partly failed",
+        message:
+          `Test alert sent to ${result.deliveredCount} of ${result.recipientCount} recipient(s).` +
+          (result.failure ? ` Error: ${result.failure}` : " Check the inbox and the alert log below."),
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        heading: "Test email failed",
+        message: error instanceof Error ? error.message : "Unable to send test email.",
+      };
+    }
+  }
 
   try {
     const setting = await saveAlertSetting(
@@ -102,6 +159,9 @@ type AlertLogEntry = {
 
 function alertEventLabel(entry: AlertLogEntry) {
   if (entry.action === "alerts.settings_saved") return "Alert settings saved";
+  if (entry.action === "alerts.test_email_sent") {
+    return entry.outcome === "ERROR" ? "Test email (delivery issues)" : "Test email sent";
+  }
   if (entry.action === "alerts.low_stock_evaluated_local") {
     return "Low stock checked (local, not sent)";
   }
@@ -196,7 +256,13 @@ export default function AlertsPage() {
       {actionData?.message ? (
         <BrandNotice
           tone={actionData.ok ? "success" : "critical"}
-          heading={actionData.ok ? "Settings saved" : "Unable to save"}
+          heading={
+            "heading" in actionData && actionData.heading
+              ? actionData.heading
+              : actionData.ok
+                ? "Settings saved"
+                : "Unable to save"
+          }
           dismissible
         >
           {actionData.message}
@@ -317,6 +383,87 @@ export default function AlertsPage() {
               disabled={busy}
             >
               Save alert settings
+            </BrandButton>
+            <BrandButton
+              type="submit"
+              name="intent"
+              value="test_email"
+              formNoValidate
+              loading={busy}
+              disabled={busy || !canEmail || !visibleSetting.emailRecipients}
+            >
+              Send test email
+            </BrandButton>
+          </s-stack>
+        </Form>
+      </s-section>
+
+      <s-section heading="Email sender">
+        <Form method="post">
+          <input type="hidden" name="intent" value="smtp" />
+          <s-stack gap="base">
+            <s-text>
+              By default, alert emails are sent from the VSN | Stock Down Sort
+              sender. Turn on your own SMTP server to send them from your own
+              mailbox or any SMTP provider (for example Google Workspace,
+              Microsoft 365, Zoho, SendGrid, Mailgun or your hosting mailbox).
+            </s-text>
+            <s-switch
+              name="smtpCustom"
+              value="on"
+              label="Use my own SMTP server"
+              defaultChecked={visibleSetting.smtpCustom}
+              disabled={!canEmail}
+            />
+            <s-text-field
+              label="SMTP host"
+              name="smtpHost"
+              defaultValue={visibleSetting.smtpHost}
+              placeholder="smtp.example.com"
+              autocomplete="off"
+              disabled={!canEmail}
+            />
+            <s-text-field
+              label="Port"
+              name="smtpPort"
+              defaultValue="465"
+              readOnly
+              details="Only port 465 (SSL/TLS) is supported, so your password is always encrypted in transit."
+            />
+            <s-text-field
+              label="Username"
+              name="smtpUser"
+              defaultValue={visibleSetting.smtpUser}
+              autocomplete="off"
+              disabled={!canEmail}
+            />
+            <s-password-field
+              label="Password"
+              name="smtpPassword"
+              autocomplete="new-password"
+              disabled={!canEmail}
+              placeholder={
+                visibleSetting.smtpPasswordConfigured
+                  ? "Saved and encrypted — enter a new password only to replace it"
+                  : "SMTP password or app password"
+              }
+            />
+            <s-text-field
+              label="From email"
+              name="smtpFromEmail"
+              defaultValue={visibleSetting.smtpFromEmail}
+              placeholder="alerts@yourstore.com"
+              details="Use an address your SMTP provider allows you to send from."
+              disabled={!canEmail}
+            />
+            <s-text color="subdued">
+              Current sender:{" "}
+              {visibleSetting.smtpCustom
+                ? `your SMTP server (${visibleSetting.smtpHost})`
+                : "default VSN sender"}
+            </s-text>
+            <BrandButton type="submit" variant="primary" loading={busy} disabled={busy || !canEmail}>
+              Save email sender
             </BrandButton>
           </s-stack>
         </Form>

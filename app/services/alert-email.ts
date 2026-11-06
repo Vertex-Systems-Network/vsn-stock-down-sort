@@ -25,6 +25,7 @@ export type LowStockEmailInput = {
   productHandle: string;
   inventory: number;
   threshold: number;
+  test?: boolean;
 };
 
 function escapeHtml(value: string) {
@@ -53,7 +54,7 @@ export function buildLowStockEmail(input: LowStockEmailInput) {
       ? `<img src="${escapeHtml(`${assetBase}/${file}`)}" width="16" height="16" alt="${alt}" style="display:inline-block;vertical-align:middle;border:0;margin-right:6px">`
       : "";
 
-  const subject = `Low stock: ${input.productTitle}`;
+  const subject = `${input.test ? "[Test] " : ""}Low stock: ${input.productTitle}`;
   const text =
     `${input.productTitle} has ${input.inventory} item(s) in stock, at or below the configured threshold of ${input.threshold}.\n\n` +
     (productUrl ? `Update stock: ${productUrl}\n\n` : "") +
@@ -83,7 +84,7 @@ ${button}
 <td style="padding:14px 0 14px 16px;width:44px;vertical-align:middle">${logo}</td>
 <td style="padding:14px 16px;vertical-align:middle;text-align:left;font-size:13px;line-height:1.5;color:${INK}"><strong style="font-size:14px">${COMPANY.name}</strong><br><span style="color:${MUTED}">${COMPANY.product}</span><br><a href="${COMPANY.website}" style="color:${ACCENT};text-decoration:none">vertexsystemsnetwork.com</a> · <a href="mailto:${COMPANY.email}" style="color:${ACCENT};text-decoration:none">${COMPANY.email}</a><br>
 <a href="${COMPANY.whatsapp}" style="color:${ACCENT};text-decoration:none;display:inline-block;margin-top:6px">${icon("email-whatsapp.png", "WhatsApp")}${COMPANY.whatsappDisplay}</a> &nbsp; <a href="${COMPANY.linkedin}" style="color:${ACCENT};text-decoration:none;display:inline-block;margin-top:6px">${icon("email-linkedin.png", "LinkedIn")}LinkedIn</a></td></tr></table></td></tr>
-<tr><td align="center" style="padding:16px 32px;border-top:1px solid ${BORDER};color:${MUTED};font-size:12px;line-height:1.5;text-align:center">Store: ${escapeHtml(input.shop)} · Handle: ${escapeHtml(input.productHandle)}<br>You receive this because low-stock email alerts are on in VSN | Stock Down Sort.</td></tr>
+<tr><td align="center" style="padding:16px 32px;border-top:1px solid ${BORDER};color:${MUTED};font-size:12px;line-height:1.5;text-align:center">Store: ${escapeHtml(input.shop)} · Handle: ${escapeHtml(input.productHandle)}<br>${input.test ? "This is a test email sent from the Alerts page of VSN | Stock Down Sort." : "You receive this because low-stock email alerts are on in VSN | Stock Down Sort."}</td></tr>
 </table></td></tr></table></body></html>`;
 
   return { subject, text, html };

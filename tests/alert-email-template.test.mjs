@@ -46,3 +46,13 @@ test("email still renders without app URL or a valid product link", () => {
   assert.doesNotMatch(html, /Open product/);
   assert.doesNotMatch(text, /Update stock/);
 });
+
+test("test emails are labelled as tests and do not claim alerts are on", () => {
+  const { subject, html } = buildLowStockEmail({
+    shop: "demo.myshopify.com", productId: "", productTitle: "Sample", productHandle: "s",
+    inventory: 1, threshold: 1, test: true,
+  });
+  assert.match(subject, /^\[Test\] Low stock: Sample$/);
+  assert.match(html, /This is a test email/);
+  assert.doesNotMatch(html, /alerts are on/);
+});
