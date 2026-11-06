@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "status": "released",
-  "release_authorized": false,
+  "status": "candidate_authorized",
+  "release_authorized": true,
   "production_worker": {
     "name": "vsn-stock-down-sort-production",
     "url": "https://vsn-stock-down-sort-production.vertexsystemsnetwork.workers.dev"
@@ -32,9 +32,9 @@
     "migrate_during_shopify_release": false,
     "require_migration_status_clean": true
   },
-  "authorized_version": "stock-down-sort-production-f80904e978f1-7",
-  "authorized_source_ref": "f80904e978f14c2c4a6be2bd390a666f606a9428",
-  "authorization_record": "User explicitly authorized the Live/Production release in the Claude session on 2026-10-20. Staging-accepted source 1750c3db1494431828dad981d9a0cdfebfe67c57 (Staging Runtime Acceptance #28 / run 39360433035) was promoted through PR #300 and bound to main by PR #301 (f80904e978f14c2c4a6be2bd390a666f606a9428). Cloudflare Production Prepare #13 / run 39361468293 passed. Shopify Production Candidate #7 / run 39361825895 created exact unreleased version stock-down-sort-production-f80904e978f1-7. Production Readiness was not run in this cycle. This authorizes only that version for the existing Live app; Shopify App Store submission remains separate.",
+  "authorized_version": "stock-down-sort-production-4a47d8aabb75-8",
+  "authorized_source_ref": "4a47d8aabb759c0f24d0af624bd5c8ce89f6ac6b",
+  "authorization_record": "User explicitly authorized the Live release in the Claude session on 2026-11-06 ('Live kr do'). Staging-accepted source 383c76622f0f82eb32ecfd90b96b4385ce663f74 (Staging Runtime Acceptance #34) was promoted through PR #326 and bound to main by PR #327 (4a47d8aabb759c0f24d0af624bd5c8ce89f6ac6b). Cloudflare Production Prepare #15 / run 42149898607 passed. Production Readiness #15 / run 42150595894 passed. Shopify Production Candidate #8 / run 42150599896 created exact unreleased version stock-down-sort-production-4a47d8aabb75-8. This authorizes only that version for the existing Live app; Shopify App Store submission remains separate.",
   "governance": {
     "promotion_order": [
       "local_dev",
@@ -48,36 +48,6 @@
     "explicit_release_authorization_required": true
   },
   "previous_release_record": {
-    "workflow": "Shopify Production Release",
-    "run_number": 6,
-    "run_id": 39169252230,
-    "branch": "main",
-    "control_head_sha": "2b2116a5a110fe9141864dc18458802ca3fb5fb7",
-    "version": "stock-down-sort-production-08402249b2d1-6",
-    "source_ref": "08402249b2d1134677eb7af6b9665579cb805020",
-    "release_step": "passed",
-    "version_released_to_users": true,
-    "remote_app_name": "VSN | Stock Down Sort",
-    "remote_name_verified_from_cli_output": true,
-    "production_worker_health": "passed",
-    "billing_contract": "four_plans_10_day_trials",
-    "workflow_conclusion": "success",
-    "shopify_review_submission_performed": false,
-    "version_visible_after_release": true
-  },
-  "candidate_record": {
-    "workflow": "Shopify Production Candidate",
-    "run_number": 7,
-    "run_id": 39361825895,
-    "branch": "main",
-    "source_ref": "f80904e978f14c2c4a6be2bd390a666f606a9428",
-    "version": "stock-down-sort-production-f80904e978f1-7",
-    "candidate_status": "released",
-    "production_worker_prepare_run_id": 39361468293,
-    "production_readiness_run_id": null,
-    "shopify_review_submission_authorized": false
-  },
-  "release_record": {
     "workflow": "Shopify Production Release",
     "run_number": 7,
     "run_id": 39362180650,
@@ -94,5 +64,17 @@
     "workflow_conclusion": "success",
     "shopify_review_submission_performed": false,
     "version_visible_after_release": true
+  },
+  "candidate_record": {
+    "workflow": "Shopify Production Candidate",
+    "run_number": 8,
+    "run_id": 42150599896,
+    "branch": "main",
+    "source_ref": "4a47d8aabb759c0f24d0af624bd5c8ce89f6ac6b",
+    "version": "stock-down-sort-production-4a47d8aabb75-8",
+    "candidate_status": "unreleased",
+    "production_worker_prepare_run_id": 42149898607,
+    "production_readiness_run_id": 42150595894,
+    "shopify_review_submission_authorized": false
   }
 }
