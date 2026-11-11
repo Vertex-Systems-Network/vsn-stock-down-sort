@@ -21,7 +21,10 @@ test("Prisma runtime is Worker-compatible and request-scoped", () => {
   assert.doesNotMatch(db, /prismaGlobal|global\./);
   assert.doesNotMatch(db, /export default/);
   assert.match(storage, /RequestScopedPrismaSessionStorage/);
-  assert.match(storage, /await prisma\.\$disconnect\(\)/);
+  assert.match(db, /export async function runWithRequestPrisma/);
+  assert.match(db, /await scope\.prisma\?\.\$disconnect\(\)/);
+  assert.match(storage, /withPrismaClient\(\(prisma\)/);
+  assert.match(read("workers/app.js"), /build\.entry\.module\.runWithRequestPrisma/);
 
   assert.equal(pkg.dependencies["@prisma/client"], "6.19.3");
   assert.equal(pkg.dependencies["@prisma/adapter-pg"], "6.19.3");
