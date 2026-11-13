@@ -49,36 +49,6 @@
   },
   "previous_release_record": {
     "workflow": "Shopify Production Release",
-    "run_number": 7,
-    "run_id": 39362180650,
-    "branch": "main",
-    "control_head_sha": "c32d654c8d0387e0e3d5d0091ff240cdd447dce6",
-    "version": "stock-down-sort-production-f80904e978f1-7",
-    "source_ref": "f80904e978f14c2c4a6be2bd390a666f606a9428",
-    "release_step": "passed",
-    "version_released_to_users": true,
-    "remote_app_name": "VSN | Stock Down Sort",
-    "remote_name_verified_from_cli_output": true,
-    "production_worker_health": "passed",
-    "billing_contract": "four_plans_10_day_trials",
-    "workflow_conclusion": "success",
-    "shopify_review_submission_performed": false,
-    "version_visible_after_release": true
-  },
-  "candidate_record": {
-    "workflow": "Shopify Production Candidate",
-    "run_number": 9,
-    "run_id": 43524191757,
-    "branch": "main",
-    "source_ref": "47828bd0244c9eed589ca6832815f27498872d09",
-    "version": "stock-down-sort-production-47828bd0244c-9",
-    "candidate_status": "unreleased",
-    "production_worker_prepare_run_id": 43523640994,
-    "production_readiness_run_id": 43524187361,
-    "shopify_review_submission_authorized": false
-  },
-  "release_record": {
-    "workflow": "Shopify Production Release",
     "run_number": 8,
     "run_id": 42151734203,
     "branch": "main",
@@ -94,5 +64,17 @@
     "billing_contract": "four_plans_10_day_trials",
     "workflow_conclusion": "success",
     "shopify_review_submission_performed": false
+  },
+  "candidate_record": {
+    "workflow": "Shopify Production Candidate",
+    "run_number": 9,
+    "run_id": 43524191757,
+    "branch": "main",
+    "source_ref": "47828bd0244c9eed589ca6832815f27498872d09",
+    "version": "stock-down-sort-production-47828bd0244c-9",
+    "candidate_status": "unreleased",
+    "production_worker_prepare_run_id": 43523640994,
+    "production_readiness_run_id": 43524187361,
+    "shopify_review_submission_authorized": false
   }
 }
