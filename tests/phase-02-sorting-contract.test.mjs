@@ -257,12 +257,14 @@ test("Issue #197 has a signed Staging-only controlled deletion-race acceptance",
   assert.match(workflow, /sortActivityDelta/);
 });
 
-test("queued Enable all marks rows enabled before the queue sorts", () => {
+test("queued Enable all refreshes the table until the queue catches up", () => {
   const route = fs.readFileSync(path.join(process.cwd(), "app/routes/app._index.tsx"), "utf8");
+  assert.match(route, /bulkEnableQueued: true/);
+  assert.match(route, /revalidator\.revalidate\(\)/);
+  assert.match(route, /pendingEnable/);
+  // Settings are still written only by the queue worker (no request-side pre-enable).
   const enableAll = route.slice(route.indexOf('intent === "enableAll"'), route.indexOf('intent === "disableAll"'));
-  const upsertAt = enableAll.indexOf("collectionSetting.upsert");
-  assert.ok(upsertAt > 0 && upsertAt < enableAll.indexOf("enqueueSortJobs("));
-  assert.match(enableAll, /update: \{ enabled: true, lastError: null \}/);
+  assert.doesNotMatch(enableAll, /collectionSetting\.upsert/);
 });
 
 test("hero copy stays light on the dark hero", () => {
