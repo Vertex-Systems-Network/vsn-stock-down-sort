@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "status": "released",
-  "release_authorized": false,
+  "status": "candidate_authorized",
+  "release_authorized": true,
   "production_worker": {
     "name": "vsn-stock-down-sort-production",
     "url": "https://vsn-stock-down-sort-production.vertexsystemsnetwork.workers.dev"
@@ -32,9 +32,9 @@
     "migrate_during_shopify_release": false,
     "require_migration_status_clean": true
   },
-  "authorized_version": "stock-down-sort-production-4a47d8aabb75-8",
-  "authorized_source_ref": "4a47d8aabb759c0f24d0af624bd5c8ce89f6ac6b",
-  "authorization_record": "User explicitly authorized the Live release in the Claude session on 2026-11-06 ('Live kr do'). Staging-accepted source 383c76622f0f82eb32ecfd90b96b4385ce663f74 (Staging Runtime Acceptance #34) was promoted through PR #326 and bound to main by PR #327 (4a47d8aabb759c0f24d0af624bd5c8ce89f6ac6b). Cloudflare Production Prepare #15 / run 42149898607 passed. Production Readiness #15 / run 42150595894 passed. Shopify Production Candidate #8 / run 42150599896 created exact unreleased version stock-down-sort-production-4a47d8aabb75-8. This authorizes only that version for the existing Live app; Shopify App Store submission remains separate.",
+  "authorized_version": "stock-down-sort-production-47828bd0244c-9",
+  "authorized_source_ref": "47828bd0244c9eed589ca6832815f27498872d09",
+  "authorization_record": "User explicitly authorized the Live release in the Claude session on 2026-11-13 ('live pr push krro'). Staging-accepted source c71f404dbb64f4194883c869b54edd7c469b2f08 (Staging Runtime Acceptance #35) was promoted through PR #334 and bound to main by PR #335 (47828bd0244c9eed589ca6832815f27498872d09). Cloudflare Production Prepare #16 / run 43523640994 passed. Production Readiness #16 / run 43524187361 passed. Shopify Production Candidate #9 / run 43524191757 created exact unreleased version stock-down-sort-production-47828bd0244c-9. This authorizes only that version for the existing Live app; Shopify App Store submission remains separate.",
   "governance": {
     "promotion_order": [
       "local_dev",
@@ -67,14 +67,14 @@
   },
   "candidate_record": {
     "workflow": "Shopify Production Candidate",
-    "run_number": 8,
-    "run_id": 42150599896,
+    "run_number": 9,
+    "run_id": 43524191757,
     "branch": "main",
-    "source_ref": "4a47d8aabb759c0f24d0af624bd5c8ce89f6ac6b",
-    "version": "stock-down-sort-production-4a47d8aabb75-8",
-    "candidate_status": "released",
-    "production_worker_prepare_run_id": 42149898607,
-    "production_readiness_run_id": 42150595894,
+    "source_ref": "47828bd0244c9eed589ca6832815f27498872d09",
+    "version": "stock-down-sort-production-47828bd0244c-9",
+    "candidate_status": "unreleased",
+    "production_worker_prepare_run_id": 43523640994,
+    "production_readiness_run_id": 43524187361,
     "shopify_review_submission_authorized": false
   },
   "release_record": {
