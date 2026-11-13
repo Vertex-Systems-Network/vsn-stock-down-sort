@@ -14,7 +14,8 @@ if (!process.env.SMTP_TEST_CA_DIR) {
   execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", `${dir}/k.pem`, "-out", `${dir}/c.pem`, "-days", "1", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost"], { stdio: "ignore" });
   test("Node SMTP transport (child run with test CA)", () => {
     const child = spawnSync(process.execPath, ["--test", fileURLToPath(import.meta.url)], {
-      env: { ...process.env, SMTP_TEST_CA_DIR: dir, NODE_EXTRA_CA_CERTS: `${dir}/c.pem` },
+      // Without NODE_TEST_CONTEXT the child reports its own failures through its exit code.
+      env: { ...process.env, NODE_TEST_CONTEXT: undefined, SMTP_TEST_CA_DIR: dir, NODE_EXTRA_CA_CERTS: `${dir}/c.pem` },
       encoding: "utf8",
       timeout: 30_000,
     });
@@ -59,7 +60,7 @@ if (dir) test("Node SMTP sends a MIME message over implicit TLS", async () => {
     { from: "VSN <alerts@example.com>", to: "owner@example.com", subject: "Low stock\r\nBcc: x@evil.test", text: "Hello", html: "<p>Hello</p>" },
   );
   server.close();
-  assert.equal(log[1], Buffer.from("user").toString("base64"));
+  assert.deepEqual(log.slice(1, 3), ["AUTH LOGIN", Buffer.from("user").toString("base64")]);
   assert.ok(log.includes("MAIL FROM:<alerts@example.com>"));
   assert.ok(log.includes("RCPT TO:<owner@example.com>"));
   const [, message] = log.find((entry) => Array.isArray(entry));
