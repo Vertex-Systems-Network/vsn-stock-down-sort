@@ -256,3 +256,16 @@ test("Issue #197 has a signed Staging-only controlled deletion-race acceptance",
   assert.match(workflow, /settingAbsentBeforeFixtureRestore/);
   assert.match(workflow, /sortActivityDelta/);
 });
+
+test("queued Enable all marks rows enabled before the queue sorts", () => {
+  const route = fs.readFileSync(path.join(process.cwd(), "app/routes/app._index.tsx"), "utf8");
+  const enableAll = route.slice(route.indexOf('intent === "enableAll"'), route.indexOf('intent === "disableAll"'));
+  const queuedBranch = enableAll.slice(enableAll.indexOf("if (queued)"), enableAll.indexOf("const results"));
+  assert.match(queuedBranch, /collectionSetting\.upsert/);
+  assert.match(queuedBranch, /update: \{ enabled: true, lastError: null \}/);
+});
+
+test("hero copy stays light on the dark hero", () => {
+  const css = fs.readFileSync(path.join(process.cwd(), "app/styles/workspace.css"), "utf8");
+  assert.match(css, /\.vsn-page-wide \.vsn-hero p \{[^}]*color: #f1f2f5/);
+});

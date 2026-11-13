@@ -204,9 +204,36 @@ export async function action({ request, context }: ActionFunctionArgs) {
       );
 
       if (queued) {
+        // The queue sorts later; mark the rows enabled now so the table matches.
+        // enableCollection keeps any stored previousSortOrder, so this is safe to pre-create.
+        await withPrismaClient((db) =>
+          db.$transaction(
+            collections.map((collection) =>
+              db.collectionSetting.upsert({
+                where: {
+                  shop_collectionId: {
+                    shop: session.shop,
+                    collectionId: collection.id,
+                  },
+                },
+                create: {
+                  shop: session.shop,
+                  collectionId: collection.id,
+                  enabled: true,
+                  previousSortOrder:
+                    collection.sortOrder === "MANUAL"
+                      ? null
+                      : collection.sortOrder,
+                },
+                update: { enabled: true, lastError: null },
+              }),
+            ),
+          ),
+        );
+
         return {
           ok: true,
-          message: `Queued auto-sort enablement for ${collections.length} collection${collections.length === 1 ? "" : "s"}.`,
+          message: `Auto-sort enabled for ${collections.length} collection${collections.length === 1 ? "" : "s"}. Sorting runs in the background.`,
         };
       }
 

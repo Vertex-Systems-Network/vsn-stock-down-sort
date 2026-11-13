@@ -346,7 +346,9 @@ body {
   letter-spacing: -1px;
 }
 
-.vsn-hero p {
+/* Outranks `.vsn-page-wide p`, which otherwise paints dark text on the dark hero. */
+.vsn-hero p,
+.vsn-page-wide .vsn-hero p {
   max-width: 560px;
   margin: 0 0 18px;
   color: #f1f2f5;
