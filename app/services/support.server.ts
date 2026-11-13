@@ -29,7 +29,11 @@ type SupportContextLike = {
 };
 
 function cloudflareEnv(context: unknown) {
-  return (context as SupportContextLike | undefined)?.cloudflare?.env;
+  // Node hosts have no Worker bindings; their settings come from process.env.
+  return (
+    (context as SupportContextLike | undefined)?.cloudflare?.env ??
+    (process.env as NonNullable<NonNullable<SupportContextLike["cloudflare"]>["env"]>)
+  );
 }
 
 function normalizeEmail(value: unknown, label: string) {
