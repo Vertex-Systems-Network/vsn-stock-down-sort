@@ -3,7 +3,7 @@ import {
   PrismaSessionStorage,
   type PrismaSessionStorageInterface,
 } from "@shopify/shopify-app-session-storage-prisma";
-import { createPrismaClient } from "./db.server";
+import { withPrismaClient } from "./db.server";
 
 const storageOptions = {
   connectionRetries: 1,
@@ -12,17 +12,12 @@ const storageOptions = {
 
 type ScopedStorage = PrismaSessionStorage<PrismaClient>;
 
-async function withPrismaSessionStorage<T>(
+function withPrismaSessionStorage<T>(
   operation: (storage: ScopedStorage) => Promise<T>,
 ): Promise<T> {
-  const prisma = createPrismaClient();
-  const storage = new PrismaSessionStorage(prisma, storageOptions);
-
-  try {
-    return await operation(storage);
-  } finally {
-    await prisma.$disconnect();
-  }
+  return withPrismaClient((prisma) =>
+    operation(new PrismaSessionStorage(prisma, storageOptions)),
+  );
 }
 
 export class RequestScopedPrismaSessionStorage

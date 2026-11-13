@@ -1,3 +1,5 @@
+import { runWithRequestPrisma } from "./db.server";
+
 type WorkerExecutionContextLike = {
   waitUntil(promise: Promise<unknown>): void;
 };
@@ -17,7 +19,8 @@ export async function runWithWorkerLifetime(
   context: unknown,
   task: () => Promise<void>,
 ) {
-  const promise = task();
+  // Own Prisma scope: the request's client is disconnected once the response is returned.
+  const promise = runWithRequestPrisma(task);
   const workerContext = (context as CloudflareLoadContextLike | undefined)
     ?.cloudflare?.ctx;
 
