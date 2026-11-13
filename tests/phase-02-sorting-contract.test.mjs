@@ -259,7 +259,10 @@ test("Issue #197 has a signed Staging-only controlled deletion-race acceptance",
 
 test("queued Enable all refreshes the table until the queue catches up", () => {
   const route = fs.readFileSync(path.join(process.cwd(), "app/routes/app._index.tsx"), "utf8");
-  assert.match(route, /bulkEnableQueued: true/);
+  assert.match(route, /bulkEnableQueuedAt: new Date\(\)\.toISOString\(\)/);
+  // A job counts as done only once sorted or failed after the run began, and the run then ends.
+  assert.match(route, /Date\.parse\(String\(setting\.lastSortedAt\)\) >= bulkEnableSince/);
+  assert.match(route, /if \(bulkEnableSince !== null && !bulkEnabling\) setBulkEnableSince\(null\)/);
   assert.match(route, /revalidator\.revalidate\(\)/);
   assert.match(route, /pendingEnable/);
   // Settings are still written only by the queue worker (no request-side pre-enable).

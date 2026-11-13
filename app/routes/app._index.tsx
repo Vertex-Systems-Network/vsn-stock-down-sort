@@ -208,7 +208,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
         return {
           ok: true,
           message: `Enabling auto-sort for ${collections.length} collection${collections.length === 1 ? "" : "s"} in the background. The table updates as each one finishes.`,
-          bulkEnableQueued: true,
+          // Server clock, compared with lastSortedAt to tell when each queued job finished.
+          bulkEnableQueuedAt: new Date().toISOString(),
         };
       }
 
@@ -320,29 +321,39 @@ export default function AppIndex() {
     (collection) => collection.setting?.enabled,
   ).length;
 
-  // Queued Enable all finishes in the background; refresh the table until it
-  // catches up (or 3 minutes pass) instead of showing stale Enable buttons.
-  const [bulkEnableStartedAt, setBulkEnableStartedAt] = useState<number | null>(
-    null,
-  );
+  // Queued Enable all finishes in the background. A collection's job is done
+  // once it is sorted (lastSortedAt) or fails (lastError) after the run began;
+  // refresh the table until every job is done or 3 minutes pass.
+  const [bulkEnableSince, setBulkEnableSince] = useState<number | null>(null);
   useEffect(() => {
-    if (actionData && "bulkEnableQueued" in actionData) {
-      setBulkEnableStartedAt(Date.now());
+    if (actionData && "bulkEnableQueuedAt" in actionData && actionData.bulkEnableQueuedAt) {
+      setBulkEnableSince(Date.parse(actionData.bulkEnableQueuedAt));
     }
   }, [actionData]);
+  const bulkJobDone = (setting: (typeof collections)[number]["setting"]) =>
+    Boolean(setting?.lastError) ||
+    (bulkEnableSince !== null &&
+      setting?.lastSortedAt != null &&
+      Date.parse(String(setting.lastSortedAt)) >= bulkEnableSince);
   const bulkEnabling =
-    bulkEnableStartedAt !== null && enabledCount < collections.length;
+    bulkEnableSince !== null &&
+    collections.some((collection) => !bulkJobDone(collection.setting));
   useEffect(() => {
-    if (!bulkEnabling || bulkEnableStartedAt === null) return;
+    // End the run once every job is done, so a later Disable is never shown as pending.
+    if (bulkEnableSince !== null && !bulkEnabling) setBulkEnableSince(null);
+  }, [bulkEnableSince, bulkEnabling]);
+  useEffect(() => {
+    if (!bulkEnabling || bulkEnableSince === null) return;
+    const startedAt = Date.now();
     const timer = setInterval(() => {
-      if (Date.now() - bulkEnableStartedAt > 180_000) {
-        setBulkEnableStartedAt(null);
+      if (Date.now() - startedAt > 180_000) {
+        setBulkEnableSince(null);
       } else if (revalidator.state === "idle") {
         revalidator.revalidate();
       }
     }, 3000);
     return () => clearInterval(timer);
-  }, [bulkEnabling, bulkEnableStartedAt, revalidator]);
+  }, [bulkEnabling, bulkEnableSince, revalidator]);
 
   const attentionCount = collections.filter(
     (collection) => Boolean(collection.setting?.lastError),
@@ -595,7 +606,8 @@ export default function AppIndex() {
               {filteredCollections.map((collection) => {
                 const enabled = Boolean(collection.setting?.enabled);
                 const error = collection.setting?.lastError;
-                const pendingEnable = bulkEnabling && !enabled && !error;
+                const pendingEnable =
+                  bulkEnabling && !enabled && !bulkJobDone(collection.setting);
                 const rowBusy =
                   busy && submittedCollectionId === collection.id;
 
