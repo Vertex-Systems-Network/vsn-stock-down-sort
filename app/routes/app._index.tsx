@@ -4,9 +4,10 @@ import {
   useActionData,
   useLoaderData,
   useNavigation,
+  useRevalidator,
   useSubmit,
 } from "react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PageIntro } from "../components/Workspace";
 import { authenticate } from "../shopify.server";
 import { enqueueSortJobs } from "../sort-queue.server";
@@ -206,7 +207,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
       if (queued) {
         return {
           ok: true,
-          message: `Queued auto-sort enablement for ${collections.length} collection${collections.length === 1 ? "" : "s"}.`,
+          message: `Enabling auto-sort for ${collections.length} collection${collections.length === 1 ? "" : "s"} in the background. The table updates as each one finishes.`,
+          bulkEnableQueued: true,
         };
       }
 
@@ -302,6 +304,7 @@ export default function AppIndex() {
   const actionData = useActionData<typeof action>();
   const navigation = useNavigation();
   const submit = useSubmit();
+  const revalidator = useRevalidator();
 
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -316,6 +319,30 @@ export default function AppIndex() {
   const enabledCount = collections.filter(
     (collection) => collection.setting?.enabled,
   ).length;
+
+  // Queued Enable all finishes in the background; refresh the table until it
+  // catches up (or 3 minutes pass) instead of showing stale Enable buttons.
+  const [bulkEnableStartedAt, setBulkEnableStartedAt] = useState<number | null>(
+    null,
+  );
+  useEffect(() => {
+    if (actionData && "bulkEnableQueued" in actionData) {
+      setBulkEnableStartedAt(Date.now());
+    }
+  }, [actionData]);
+  const bulkEnabling =
+    bulkEnableStartedAt !== null && enabledCount < collections.length;
+  useEffect(() => {
+    if (!bulkEnabling || bulkEnableStartedAt === null) return;
+    const timer = setInterval(() => {
+      if (Date.now() - bulkEnableStartedAt > 180_000) {
+        setBulkEnableStartedAt(null);
+      } else if (revalidator.state === "idle") {
+        revalidator.revalidate();
+      }
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [bulkEnabling, bulkEnableStartedAt, revalidator]);
 
   const attentionCount = collections.filter(
     (collection) => Boolean(collection.setting?.lastError),
@@ -413,9 +440,9 @@ export default function AppIndex() {
               className="vsn-button primary"
               type="button"
               onClick={() => runAction("enableAll")}
-              disabled={busy}
+              disabled={busy || bulkEnabling || enabledCount === collections.length}
             >
-              {busy && submittedIntent === "enableAll"
+              {bulkEnabling || (busy && submittedIntent === "enableAll")
                 ? "Enabling collections…"
                 : "Enable all collections"}
             </button>
@@ -568,6 +595,7 @@ export default function AppIndex() {
               {filteredCollections.map((collection) => {
                 const enabled = Boolean(collection.setting?.enabled);
                 const error = collection.setting?.lastError;
+                const pendingEnable = bulkEnabling && !enabled && !error;
                 const rowBusy =
                   busy && submittedCollectionId === collection.id;
 
@@ -588,12 +616,18 @@ export default function AppIndex() {
                           "vsn-status-badge",
                           error
                             ? "attention"
-                            : enabled
+                            : enabled || pendingEnable
                               ? "enabled"
                               : "disabled",
                         ].join(" ")}
                       >
-                        {error ? "Attention" : enabled ? "Enabled" : "Disabled"}
+                        {error
+                          ? "Attention"
+                          : enabled
+                            ? "Enabled"
+                            : pendingEnable
+                              ? "Enabling…"
+                              : "Disabled"}
                       </span>
                     </td>
                     <td>{collection.productsCount.count}</td>
@@ -621,9 +655,10 @@ export default function AppIndex() {
                             className="vsn-row-action primary"
                             type="button"
                             onClick={() => runAction("enable", collection.id)}
-                            disabled={busy}
+                            disabled={busy || pendingEnable}
                           >
-                            {rowBusy && submittedIntent === "enable"
+                            {pendingEnable ||
+                            (rowBusy && submittedIntent === "enable")
                               ? "Enabling…"
                               : "Enable"}
                           </button>
