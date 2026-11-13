@@ -1,7 +1,13 @@
 import { createRequestHandler } from "react-router";
 import * as build from "../build/server/index.js";
 
-const requestHandler = createRequestHandler(build, "production");
+const handleRequest = createRequestHandler(build, "production");
+
+// Every fetch, queue and cron invocation shares one database client.
+const requestHandler = (request, loadContext) =>
+  build.entry.module.runWithRequestPrisma(() =>
+    handleRequest(request, loadContext),
+  );
 
 export default {
   async fetch(request, env, ctx) {

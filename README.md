@@ -309,6 +309,15 @@ Production accepts the same optional `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMT
 
 `DIRECT_URL` is used for Prisma migration/readiness operations and is not uploaded to the Worker runtime. Staging sets `SHOPIFY_BILLING_MODE=manual_legacy` with test billing and does not require Partner API billing credentials. Production sets `SHOPIFY_BILLING_MODE=shopify_app_pricing`; the Live Partner organization/App GID are committed Worker vars and `SHOPIFY_PARTNER_API_ACCESS_TOKEN` remains a production secret.
 
+## Running on a Node host (Docker, Cloud Run, Render)
+
+The same build also runs outside Cloudflare with `npm run docker-start` (see `Dockerfile`). There:
+
+- set every Worker var/secret above as a process environment variable (plus `APP_ENV`, `PORT`);
+- email needs `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` (port `465`); there is no Cloudflare `EMAIL` binding;
+- sort jobs run inside the request instead of a Queue, and `/healthz` does not require the Queue;
+- hourly automation needs an external scheduler to `POST /internal/run-schedules` with `Authorization: Bearer $CRON_SECRET` (`CRON_SECRET` of at least 32 characters).
+
 ## Sort job queues
 
 Hosted Staging and Production Workers use Cloudflare Queues so webhook-triggered

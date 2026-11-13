@@ -8,6 +8,9 @@ import { addDocumentResponseHeaders } from "./shopify.server";
 
 export const streamTimeout = 5000;
 
+// Re-exported so workers/app.js can scope the bundled Prisma client per request.
+export { runWithRequestPrisma } from "./db.server";
+
 export default async function handleRequest(
   request: Request,
   responseStatusCode: number,

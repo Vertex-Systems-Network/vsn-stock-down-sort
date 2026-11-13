@@ -24,7 +24,10 @@ export function loader({ context }: LoaderFunctionArgs) {
     (context as CloudflareHealthContext | undefined)?.cloudflare?.env
       ?.STOCK_SORT_QUEUE,
   );
-  const sortQueueRequired = environment !== "development";
+  // Only Workers need the Queue; Node hosts process sort jobs in the request.
+  const sortQueueRequired =
+    environment !== "development" &&
+    Boolean((context as CloudflareHealthContext | undefined)?.cloudflare);
   const queueReady = !sortQueueRequired || sortQueueConfigured;
   const ok = queueReady;
 

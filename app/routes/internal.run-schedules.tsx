@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import type { ActionFunctionArgs } from "react-router";
 import { unauthenticated } from "../shopify.server";
 import {
@@ -20,8 +21,18 @@ function isScheduledConsumer(context: unknown) {
   );
 }
 
+// Node hosts have no Worker cron: an external scheduler (e.g. Cloud Scheduler)
+// POSTs here with "Authorization: Bearer <CRON_SECRET>".
+function hasCronSecret(request: Request) {
+  const secret = process.env.CRON_SECRET?.trim();
+  if (!secret || secret.length < 32) return false;
+  const given = Buffer.from(request.headers.get("authorization") ?? "");
+  const expected = Buffer.from(`Bearer ${secret}`);
+  return given.length === expected.length && timingSafeEqual(given, expected);
+}
+
 export async function action({ request, context }: ActionFunctionArgs) {
-  if (!isScheduledConsumer(context)) {
+  if (!isScheduledConsumer(context) && !hasCronSecret(request)) {
     return new Response("Not found", { status: 404 });
   }
 

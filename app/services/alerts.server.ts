@@ -64,7 +64,11 @@ function failedSendStamp(now: Date, cooldownMinutes: number) {
 }
 
 function cloudflareEnv(context: unknown) {
-  return (context as AlertContextLike | undefined)?.cloudflare?.env;
+  // Node hosts have no Worker bindings; their settings come from process.env.
+  return (
+    (context as AlertContextLike | undefined)?.cloudflare?.env ??
+    (process.env as NonNullable<NonNullable<AlertContextLike["cloudflare"]>["env"]>)
+  );
 }
 
 

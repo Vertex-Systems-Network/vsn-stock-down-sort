@@ -14,6 +14,10 @@ export type MailEnv = {
   SMTP_PASSWORD?: string;
 };
 
+export function isCloudflareWorker() {
+  return globalThis.navigator?.userAgent === "Cloudflare-Workers";
+}
+
 // SMTP is used only when fully configured, so a half-finished setup keeps the EMAIL binding.
 function smtpConfigured(env: MailEnv | undefined) {
   return Boolean(env?.SMTP_HOST?.trim() && env?.SMTP_USER?.trim() && env?.SMTP_PASSWORD);
@@ -37,6 +41,12 @@ export async function deliverEmail(env: MailEnv | undefined, message: OutboundEm
   // Only implicit TLS: STARTTLS on other ports is opportunistic and could send the password in clear.
   const port = Number(env.SMTP_PORT || 465);
   if (port !== 465) throw new Error("SMTP_PORT must be 465 (implicit TLS).");
+
+  if (!isCloudflareWorker()) {
+    const { sendWithNodeSmtp } = await import("./smtp-node.server");
+    await sendWithNodeSmtp({ host, port, username, password }, message);
+    return;
+  }
 
   // Lazy: worker-mailer needs cloudflare:sockets, which the Node server (Cloud Dev, Docker) cannot load.
   const { WorkerMailer } = await import("worker-mailer");
