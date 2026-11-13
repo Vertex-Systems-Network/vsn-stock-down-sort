@@ -63,7 +63,7 @@
       "local_and_live_configs_untouched": true,
       "version_run_id": 43521956330
     },
-    "note": "Exact c71f404 source (PR #330: Worker per-invocation Prisma client for the App Review Sort now 503, Node-host portability) deployed and released to isolated Staging; signed Shopify runtime acceptance passed. Live remains gated by reviewed main promotion.",
+    "note": "Signed Staging acceptance for exact source c71f404dbb64f4194883c869b54edd7c469b2f08 (Staging Runtime Acceptance run #35) is recorded on reviewed main promotion 4b180354ad8699429b581e25133506d512341e23 (PR #334). Live production preparation may proceed through the required gates.",
     "previous_acceptance": {
       "status": "accepted",
       "required_checks": [
@@ -910,7 +910,7 @@
     "accepted_source_ref": "c71f404dbb64f4194883c869b54edd7c469b2f08",
     "accepted_at": "2026-11-13T22:50:59Z",
     "accepted_control_head_sha": "cac366179046b9bf6c52c8c46c1665cab56ec7b4",
-    "accepted_on_branch": "development",
+    "accepted_on_branch": "main",
     "runtime_acceptance_record": {
       "workflow": "Staging Runtime Acceptance",
       "run_number": 35,
@@ -949,7 +949,8 @@
       "accepted_on_branch": "development",
       "note": "Signed Shopify Staging runtime acceptance passed for c71f404. Health, queue, four-plan billing catalog contract, Admin GraphQL, stored sessions, and the active Unlimited subscription were verified.",
       "run_id": 43522560857
-    }
+    },
+    "accepted_main_ref": "4b180354ad8699429b581e25133506d512341e23"
   },
   "live": {
     "status": "accepted",
