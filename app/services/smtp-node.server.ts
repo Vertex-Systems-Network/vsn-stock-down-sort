@@ -41,27 +41,32 @@ export function buildMimeMessage(message: OutboundEmail, boundary: string) {
 export function sendWithNodeSmtp(config: SmtpConfig, message: OutboundEmail) {
   return new Promise<void>((resolve, reject) => {
     const socket = connect({ host: config.host, port: config.port, servername: config.host });
-    const steps: Array<[string | null, number]> = [
+    const steps: Array<[string | null, number | number[]]> = [
       [null, 220],
       [`EHLO vsn-stock-down-sort`, 250],
       ["AUTH LOGIN", 334],
       [b64(config.username), 334],
       [b64(config.password), 235],
       [`MAIL FROM:<${address(message.from)}>`, 250],
-      [`RCPT TO:<${address(message.to)}>`, 250],
+      // 251: recipient accepted and forwarded (RFC 5321).
+      [`RCPT TO:<${address(message.to)}>`, [250, 251]],
       ["DATA", 354],
       [`${buildMimeMessage(message, `vsn-${Date.now().toString(36)}`)}.`, 250],
       ["QUIT", 221],
     ];
     let buffer = "";
     let step = 0;
+    let settled = false;
 
     const fail = (error: Error) => {
+      if (settled) return;
+      settled = true;
       socket.destroy();
       reject(error);
     };
     socket.setTimeout(TIMEOUT_MS, () => fail(new Error("SMTP server timed out.")));
     socket.on("error", fail);
+    socket.on("close", () => fail(new Error("SMTP server closed the connection.")));
     socket.on("data", (chunk) => {
       buffer += chunk.toString("utf8");
       // A reply is complete at a line "NNN text"; "NNN-text" lines continue it.
@@ -71,12 +76,13 @@ export function sendWithNodeSmtp(config: SmtpConfig, message: OutboundEmail) {
       buffer = "";
 
       const code = Number(last.slice(0, 3));
-      if (code !== steps[step][1]) {
+      if (![steps[step][1]].flat().includes(code)) {
         // Never echo the AUTH steps' commands; the reply text carries no secrets.
         return fail(new Error(`SMTP error ${code}: ${noBreaks(last.slice(4)).slice(0, 200)}`));
       }
       step += 1;
       if (step === steps.length) {
+        settled = true;
         socket.end();
         return resolve();
       }

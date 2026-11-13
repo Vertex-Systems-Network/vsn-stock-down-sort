@@ -23,7 +23,7 @@ if (!process.env.SMTP_TEST_CA_DIR) {
 }
 const dir = process.env.SMTP_TEST_CA_DIR;
 
-function fakeSmtp(rejectAuth = false) {
+function fakeSmtp(rejectAuth = false, { forward = false, dropAt = null } = {}) {
   const log = [];
   const server = createServer({ key: readFileSync(`${dir}/k.pem`), cert: readFileSync(`${dir}/c.pem`) }, (socket) => {
     let inData = false, data = "";
@@ -35,6 +35,8 @@ function fakeSmtp(rejectAuth = false) {
           continue;
         }
         log.push(line);
+        if (dropAt && line.startsWith(dropAt)) return socket.end();
+        if (forward && line.startsWith("RCPT")) { socket.write("251 forwarding\r\n"); continue; }
         if (line.startsWith("EHLO")) socket.write("250-fake\r\n250 AUTH LOGIN PLAIN\r\n");
         else if (line === "AUTH LOGIN") socket.write("334 VXNlcm5hbWU6\r\n");
         else if (log.length === 3) socket.write("334 UGFzc3dvcmQ6\r\n");
@@ -72,6 +74,24 @@ if (dir) test("Node SMTP surfaces a rejected login", async () => {
   await assert.rejects(
     sendWithNodeSmtp({ host: "localhost", port, username: "u", password: "p" }, { from: "a@example.com", to: "b@example.com", subject: "s", text: "t" }),
     /SMTP error 535/,
+  );
+  server.close();
+});
+
+if (dir) test("Node SMTP accepts a forwarded recipient (251)", async () => {
+  const { sendWithNodeSmtp } = await import("../app/services/smtp-node.server.ts");
+  const { server, log, port } = await fakeSmtp(false, { forward: true });
+  await sendWithNodeSmtp({ host: "localhost", port, username: "u", password: "p" }, { from: "a@example.com", to: "b@example.com", subject: "s", text: "t" });
+  server.close();
+  assert.ok(log.includes("QUIT"));
+});
+
+if (dir) test("Node SMTP rejects when the server hangs up mid-exchange", async () => {
+  const { sendWithNodeSmtp } = await import("../app/services/smtp-node.server.ts");
+  const { server, port } = await fakeSmtp(false, { dropAt: "MAIL FROM" });
+  await assert.rejects(
+    sendWithNodeSmtp({ host: "localhost", port, username: "u", password: "p" }, { from: "a@example.com", to: "b@example.com", subject: "s", text: "t" }),
+    /closed the connection/,
   );
   server.close();
 });
