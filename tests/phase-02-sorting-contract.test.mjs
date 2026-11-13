@@ -260,9 +260,9 @@ test("Issue #197 has a signed Staging-only controlled deletion-race acceptance",
 test("queued Enable all marks rows enabled before the queue sorts", () => {
   const route = fs.readFileSync(path.join(process.cwd(), "app/routes/app._index.tsx"), "utf8");
   const enableAll = route.slice(route.indexOf('intent === "enableAll"'), route.indexOf('intent === "disableAll"'));
-  const queuedBranch = enableAll.slice(enableAll.indexOf("if (queued)"), enableAll.indexOf("const results"));
-  assert.match(queuedBranch, /collectionSetting\.upsert/);
-  assert.match(queuedBranch, /update: \{ enabled: true, lastError: null \}/);
+  const upsertAt = enableAll.indexOf("collectionSetting.upsert");
+  assert.ok(upsertAt > 0 && upsertAt < enableAll.indexOf("enqueueSortJobs("));
+  assert.match(enableAll, /update: \{ enabled: true, lastError: null \}/);
 });
 
 test("hero copy stays light on the dark hero", () => {

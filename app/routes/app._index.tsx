@@ -193,6 +193,34 @@ export async function action({ request, context }: ActionFunctionArgs) {
 
     if (intent === "enableAll") {
       const collections = await listAllCollections(admin);
+      // Mark rows enabled before queueing, so the table matches at once and a
+      // failed write never leaves queued jobs behind an error response.
+      // enableCollection keeps any stored previousSortOrder, so pre-creating is safe.
+      await withPrismaClient((db) =>
+        db.$transaction(
+          collections.map((collection) =>
+            db.collectionSetting.upsert({
+              where: {
+                shop_collectionId: {
+                  shop: session.shop,
+                  collectionId: collection.id,
+                },
+              },
+              create: {
+                shop: session.shop,
+                collectionId: collection.id,
+                enabled: true,
+                previousSortOrder:
+                  collection.sortOrder === "MANUAL"
+                    ? null
+                    : collection.sortOrder,
+              },
+              update: { enabled: true, lastError: null },
+            }),
+          ),
+        ),
+      );
+
       const queued = await enqueueSortJobs(
         context,
         collections.map((collection) => ({
@@ -204,33 +232,6 @@ export async function action({ request, context }: ActionFunctionArgs) {
       );
 
       if (queued) {
-        // The queue sorts later; mark the rows enabled now so the table matches.
-        // enableCollection keeps any stored previousSortOrder, so this is safe to pre-create.
-        await withPrismaClient((db) =>
-          db.$transaction(
-            collections.map((collection) =>
-              db.collectionSetting.upsert({
-                where: {
-                  shop_collectionId: {
-                    shop: session.shop,
-                    collectionId: collection.id,
-                  },
-                },
-                create: {
-                  shop: session.shop,
-                  collectionId: collection.id,
-                  enabled: true,
-                  previousSortOrder:
-                    collection.sortOrder === "MANUAL"
-                      ? null
-                      : collection.sortOrder,
-                },
-                update: { enabled: true, lastError: null },
-              }),
-            ),
-          ),
-        );
-
         return {
           ok: true,
           message: `Auto-sort enabled for ${collections.length} collection${collections.length === 1 ? "" : "s"}. Sorting runs in the background.`,
