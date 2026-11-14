@@ -63,7 +63,7 @@
       "local_and_live_configs_untouched": true,
       "version_run_id": 43530749618
     },
-    "note": "Exact 7222451 source (PR #338 hero contrast and Enable all progress, PR #344 per-job completion) deployed and released to isolated Staging; signed Shopify runtime acceptance passed. Live remains gated by reviewed main promotion.",
+    "note": "Signed Staging acceptance for exact source 722245116824f7d673a81deabb6ad26cd02eaaa9 (Staging Runtime Acceptance run #37) is recorded on reviewed main promotion 202637906acf12986f753db71eb81fdc7bc557b7 (PR #342). Live production preparation may proceed through the required gates.",
     "previous_acceptance": {
       "status": "accepted",
       "required_checks": [
@@ -1078,7 +1078,7 @@
     "accepted_source_ref": "722245116824f7d673a81deabb6ad26cd02eaaa9",
     "accepted_at": "2026-11-14T00:03:36Z",
     "accepted_control_head_sha": "5d980a9fa1eea65ae8a912f18d99da7529543d81",
-    "accepted_on_branch": "development",
+    "accepted_on_branch": "main",
     "runtime_acceptance_record": {
       "workflow": "Staging Runtime Acceptance",
       "run_number": 37,
@@ -1117,7 +1117,8 @@
       "accepted_on_branch": "development",
       "note": "Signed Shopify Staging runtime acceptance passed for 7222451.",
       "run_id": 43531529250
-    }
+    },
+    "accepted_main_ref": "202637906acf12986f753db71eb81fdc7bc557b7"
   },
   "live": {
     "status": "accepted",
