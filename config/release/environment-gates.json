@@ -25,7 +25,7 @@
     }
   },
   "staging": {
-    "status": "verification_required",
+    "status": "accepted",
     "required_checks": [
       "Staging runtime health",
       "Staging queue/DLQ readiness",
@@ -49,7 +49,7 @@
       "runtime_health": "passed",
       "queue_readiness": "passed",
       "billing_contract": "four_plans_10_day_trials",
-      "shopify_acceptance": "pending_staging_runtime_acceptance"
+      "shopify_acceptance": "passed"
     },
     "shopify_release_record": {
       "workflow": "Shopify Staging Release",
@@ -63,7 +63,7 @@
       "local_and_live_configs_untouched": true,
       "version_run_id": 43530749618
     },
-    "note": "Staging Worker deployed for 7222451 (PR #338 hero contrast and Enable all progress, PR #344 per-job completion) by Cloudflare Staging Deploy #42 with health, queue and four-plan billing checks passed. Signed Shopify Staging runtime acceptance is pending.",
+    "note": "Exact 7222451 source (PR #338 hero contrast and Enable all progress, PR #344 per-job completion) deployed and released to isolated Staging; signed Shopify runtime acceptance passed. Live remains gated by reviewed main promotion.",
     "previous_acceptance": {
       "status": "accepted",
       "required_checks": [
@@ -1074,6 +1074,49 @@
         "note": "Signed Shopify Staging runtime acceptance passed for fdd8f39. Health, queue, four-plan billing catalog contract, Admin GraphQL, stored sessions, and the active Unlimited subscription were verified.",
         "run_id": 43529009890
       }
+    },
+    "accepted_source_ref": "722245116824f7d673a81deabb6ad26cd02eaaa9",
+    "accepted_at": "2026-11-14T00:03:36Z",
+    "accepted_control_head_sha": "5d980a9fa1eea65ae8a912f18d99da7529543d81",
+    "accepted_on_branch": "development",
+    "runtime_acceptance_record": {
+      "workflow": "Staging Runtime Acceptance",
+      "run_number": 37,
+      "run_id": 43531529250,
+      "run_attempt": 1,
+      "branch": "development",
+      "control_head_sha": "5d980a9fa1eea65ae8a912f18d99da7529543d81",
+      "source_ref": "722245116824f7d673a81deabb6ad26cd02eaaa9",
+      "shop": "staging-oath3rth.myshopify.com",
+      "status": "passed",
+      "checks": {
+        "runtime_health": "passed",
+        "queue_readiness": "passed",
+        "four_plan_billing_contract": "passed",
+        "signed_shopify_session": "passed",
+        "admin_graphql_read": "passed",
+        "subscription_read": "passed"
+      },
+      "stored_session_count": 2,
+      "active_subscription_count": 1,
+      "verified_plan": "unlimited"
+    },
+    "evidence_record": {
+      "source_ref": "722245116824f7d673a81deabb6ad26cd02eaaa9",
+      "branch": "development",
+      "workflow_run_id": 43531529250,
+      "workflow_run_attempt": 1,
+      "offline_shopify_session": "passed",
+      "admin_graphql": "passed",
+      "subscription_read": "passed",
+      "stored_session_count": 2,
+      "active_subscription_count": 1,
+      "verified_plan": "unlimited",
+      "shop": "staging-oath3rth.myshopify.com",
+      "workflow": "Staging Runtime Acceptance",
+      "accepted_on_branch": "development",
+      "note": "Signed Shopify Staging runtime acceptance passed for 7222451.",
+      "run_id": 43531529250
     }
   },
   "live": {
