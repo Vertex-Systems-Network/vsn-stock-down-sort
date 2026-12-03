@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "status": "candidate_authorized",
-  "release_authorized": true,
+  "status": "released",
+  "release_authorized": false,
   "production_worker": {
     "name": "vsn-stock-down-sort-production",
     "url": "https://vsn-stock-down-sort-production.vertexsystemsnetwork.workers.dev"
@@ -72,9 +72,28 @@
     "branch": "main",
     "source_ref": "20db39bed07136b70da7b9ac443441e83086e93b",
     "version": "stock-down-sort-production-20db39bed071-11",
-    "candidate_status": "unreleased",
+    "candidate_status": "released",
     "production_worker_prepare_run_id": 47091296321,
     "production_readiness_run_id": 47092481028,
     "shopify_review_submission_authorized": false
+  },
+  "release_record": {
+    "workflow": "Shopify Production Release",
+    "run_number": 11,
+    "run_id": 47095026681,
+    "run_attempt": 1,
+    "branch": "main",
+    "control_head_sha": "a16e8f9412f66e8f7d7c08984cf09ec329d7cc61",
+    "version": "stock-down-sort-production-20db39bed071-11",
+    "source_ref": "20db39bed07136b70da7b9ac443441e83086e93b",
+    "release_step": "passed",
+    "version_released_to_users": true,
+    "released_version_visibility": "passed",
+    "remote_app_name": "VSN | Stock Down Sort",
+    "remote_name_verified_from_cli_output": true,
+    "production_worker_health": "passed",
+    "billing_contract": "four_plans_10_day_trials",
+    "workflow_conclusion": "success",
+    "shopify_review_submission_performed": false
   }
 }
