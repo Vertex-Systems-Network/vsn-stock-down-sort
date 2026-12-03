@@ -30,8 +30,8 @@
   "critical_defects": [],
   "qa_readiness": "Exact source 0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8 passed Cloud Dev, Staging Worker deployment, Shopify Staging version/release, signed runtime acceptance, and the controlled deletion-during-sort race. Live is on a separate earlier release.",
   "security_readiness": "main_ruleset_validate_required; Local SQLite requires no hosted DB/Neon credentials; Staging/Production Neon credential isolation remains enforced",
-  "last_reconciled_repository_ref": "574342c447f808d7addbe5595a03c24e5ad034a0",
-  "last_reconciled_at": "2026-12-03T10:47:27Z",
+  "last_reconciled_repository_ref": "51fc14b59971d837c8387dff3392d125bc060666",
+  "last_reconciled_at": "2026-12-03T11:29:57Z",
   "notes": "Canonical billing topology: Local/Dev app = manual_legacy test billing; Staging app = manual_legacy test billing; Live/Production app = Shopify App Pricing. Only the Live app owns the App Store listing/public pricing catalog and Partner API subscription reads. The previous Staging Partner API/App Pricing audits are historical and superseded by PR #165. Live Partner organization ID is 4859256 and Live App GID is gid://shopify/App/405802811393.",
   "ci_evidence": {
     "workflow_run": 594,
@@ -129,6 +129,26 @@
       "active_subscription_count": 1,
       "verified_plan": "unlimited",
       "work_unit": "Shopify network access compliance (#351)"
+    },
+    "latest_production_merchant_smoke": {
+      "workflow": "Final Production Merchant Smoke",
+      "run_number": 4,
+      "run_id": 47096427323,
+      "run_attempt": 1,
+      "branch": "main",
+      "control_head_sha": "51fc14b59971d837c8387dff3392d125bc060666",
+      "source_ref": "20db39bed07136b70da7b9ac443441e83086e93b",
+      "version": "stock-down-sort-production-20db39bed071-11",
+      "shop": "vsn-stock-down-sort.myshopify.com",
+      "conclusion": "success",
+      "verified_at": "2026-12-03T11:29:57Z",
+      "runtime_health": "passed",
+      "billing_method": "shopify_app_pricing",
+      "billing_catalog": "four_plans_10_day_trials",
+      "signed_shopify_session": "passed",
+      "admin_graphql": "passed",
+      "app_pricing_subscription": "passed",
+      "verified_plan": "unlimited"
     }
   },
   "batch_06_09": {
@@ -294,8 +314,8 @@
       {
         "id": 6,
         "title": "Final production merchant smoke test",
-        "status": "automation_ready_runtime_pending",
-        "evidence": "Signed production acceptance endpoint and Final Production Merchant Smoke workflow are repository-prepared. This check is intentionally post-release; it is the final closure gate, not a prerequisite for Dev -> Staging or Staging -> Live preparation."
+        "status": "complete",
+        "evidence": "Final Production Merchant Smoke #4 (run 47096427323) passed for released source 20db39bed07136b70da7b9ac443441e83086e93b and version stock-down-sort-production-20db39bed071-11. Signed offline session, Admin GraphQL, Shopify App Pricing subscription and expected unlimited plan verified. This completes the merchant smoke item only; external App Store and all-plan billing verification remain separate."
       }
     ],
     "last_repository_validation": {
@@ -317,6 +337,26 @@
       "billing_mode": "manual_legacy",
       "partner_api_check": "not_required_for_staging",
       "supersedes_partner_api_staging_audit": true
+    },
+    "latest_production_merchant_smoke": {
+      "workflow": "Final Production Merchant Smoke",
+      "run_number": 4,
+      "run_id": 47096427323,
+      "run_attempt": 1,
+      "branch": "main",
+      "control_head_sha": "51fc14b59971d837c8387dff3392d125bc060666",
+      "source_ref": "20db39bed07136b70da7b9ac443441e83086e93b",
+      "version": "stock-down-sort-production-20db39bed071-11",
+      "shop": "vsn-stock-down-sort.myshopify.com",
+      "conclusion": "success",
+      "verified_at": "2026-12-03T11:29:57Z",
+      "runtime_health": "passed",
+      "billing_method": "shopify_app_pricing",
+      "billing_catalog": "four_plans_10_day_trials",
+      "signed_shopify_session": "passed",
+      "admin_graphql": "passed",
+      "app_pricing_subscription": "passed",
+      "verified_plan": "unlimited"
     }
   },
   "billing_strategy": {

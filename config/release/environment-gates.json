@@ -1454,7 +1454,7 @@
         "shopify_review_submission_performed": false
       }
     },
-    "note": "Exact authorized Live version stock-down-sort-production-20db39bed071-11 released successfully (Shopify Production Release #11, run 47095026681). Final merchant smoke and Shopify dashboard compliance confirmation remain pending.",
+    "note": "Exact authorized Live version stock-down-sort-production-20db39bed071-11 released successfully; signed Final Production Merchant Smoke #4 (47096427323) passed for the same released source. Shopify dashboard network access acknowledgement remains external and unverified.",
     "release_record": {
       "workflow": "Shopify Production Release",
       "run_number": 11,
@@ -1473,6 +1473,26 @@
       "billing_contract": "four_plans_10_day_trials",
       "workflow_conclusion": "success",
       "shopify_review_submission_performed": false
+    },
+    "merchant_smoke_record": {
+      "workflow": "Final Production Merchant Smoke",
+      "run_number": 4,
+      "run_id": 47096427323,
+      "run_attempt": 1,
+      "branch": "main",
+      "control_head_sha": "51fc14b59971d837c8387dff3392d125bc060666",
+      "source_ref": "20db39bed07136b70da7b9ac443441e83086e93b",
+      "version": "stock-down-sort-production-20db39bed071-11",
+      "shop": "vsn-stock-down-sort.myshopify.com",
+      "conclusion": "success",
+      "verified_at": "2026-12-03T11:29:57Z",
+      "runtime_health": "passed",
+      "billing_method": "shopify_app_pricing",
+      "billing_catalog": "four_plans_10_day_trials",
+      "signed_shopify_session": "passed",
+      "admin_graphql": "passed",
+      "app_pricing_subscription": "passed",
+      "verified_plan": "unlimited"
     }
   },
   "rules": {
