@@ -52,7 +52,7 @@
       "billing_contract": "four_plans_10_day_trials",
       "shopify_acceptance": "passed"
     },
-    "note": "Exact network compliance source 3e380ca deployed and released to isolated Staging; signed runtime acceptance passed. Live remains gated by reviewed main promotion and explicit authorization.",
+    "note": "Signed Staging acceptance for exact source 3e380ca6f0bc1de388cf01e52ab2695ab5a542ab (Staging Runtime Acceptance #38, run 47089483118) is recorded on reviewed main promotion 899eca3e151e8667a5c4883efd15dabea7168448 (PR #353). Live production preparation may proceed through the required gates.",
     "previous_acceptance": {
       "status": "accepted",
       "required_checks": [
@@ -1175,7 +1175,7 @@
     "accepted_source_ref": "3e380ca6f0bc1de388cf01e52ab2695ab5a542ab",
     "accepted_at": "2026-12-03T10:47:27Z",
     "accepted_control_head_sha": "574342c447f808d7addbe5595a03c24e5ad034a0",
-    "accepted_on_branch": "development",
+    "accepted_on_branch": "main",
     "runtime_acceptance_record": {
       "workflow": "Staging Runtime Acceptance",
       "run_number": 38,
@@ -1214,7 +1214,8 @@
       "accepted_on_branch": "development",
       "note": "Signed Shopify Staging runtime acceptance passed for network compliance source 3e380ca.",
       "run_id": 47089483118
-    }
+    },
+    "accepted_main_ref": "899eca3e151e8667a5c4883efd15dabea7168448"
   },
   "live": {
     "status": "accepted",
