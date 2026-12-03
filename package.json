@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "react-router build",
-    "dev": "npx --yes shopify@4.8.2 app dev --config local",
+    "dev": "npx --yes @shopify/cli@5.0.1 app dev --config local",
     "config:link": "shopify app config link",
     "generate": "shopify app generate",
     "deploy": "shopify app deploy",
@@ -24,7 +24,7 @@
     "prisma:migrate:cloud": "prisma migrate deploy --schema prisma/cloud/schema.prisma",
     "build:worker": "prisma generate --schema prisma/cloud/schema.prisma && react-router build",
     "worker:dry-run": "npx wrangler@4.141.0 deploy --dry-run --config wrangler.staging.jsonc",
-    "dev:reset": "npx --yes shopify@4.8.2 app dev --reset",
+    "dev:reset": "npx --yes @shopify/cli@5.0.1 app dev --reset",
     "predev": "node scripts/local-dev-runner.mjs predev",
     "local:validate": "node scripts/validate-local-sqlite-env.mjs",
     "local:certify": "node scripts/certify-local-dev.mjs",
@@ -42,9 +42,9 @@
   "dependencies": {
     "@prisma/adapter-pg": "6.19.3",
     "@prisma/client": "6.19.3",
-    "@react-router/dev": "^7.18.2",
-    "@react-router/node": "^7.18.2",
-    "@react-router/serve": "^7.18.2",
+    "@react-router/dev": "^7.18.7",
+    "@react-router/node": "^7.18.7",
+    "@react-router/serve": "^7.18.7",
     "@shopify/app-bridge-react": "^4.2.4",
     "@shopify/shopify-api": "13.1.0",
     "@shopify/shopify-app-react-router": "^1.2.1",
@@ -53,11 +53,11 @@
     "pg": "8.23.0",
     "react": "^19.1.10",
     "react-dom": "^19.1.10",
-    "react-router": "^7.18.2",
+    "react-router": "^7.18.7",
     "worker-mailer": "1.3.0"
   },
   "devDependencies": {
-    "@react-router/fs-routes": "^7.18.2",
+    "@react-router/fs-routes": "^7.18.7",
     "@shopify/api-codegen-preset": "2.0.1",
     "@shopify/polaris-types": "^1.0.7",
     "@types/eslint": "^9.6.1",
@@ -87,7 +87,10 @@
   ],
   "overrides": {
     "p-map": "^4.0.0",
-    "deepmerge-ts": "8.0.2"
+    "deepmerge-ts": "8.0.2",
+    "@prisma/config": {
+      "effect": "3.22.1"
+    }
   },
   "author": "AbdulHanan"
 }
