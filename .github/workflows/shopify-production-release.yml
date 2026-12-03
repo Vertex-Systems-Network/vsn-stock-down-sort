@@ -189,7 +189,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npx --yes @shopify/cli@4.8.2 app versions list \
+          npx --yes @shopify/cli@5.0.1 app versions list \
             --config production \
             --json > /tmp/shopify-production-versions.json
           grep -F "$TARGET_VERSION" /tmp/shopify-production-versions.json >/dev/null
@@ -198,7 +198,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npx --yes @shopify/cli@4.8.2 app release \
+          npx --yes @shopify/cli@5.0.1 app release \
             --config production \
             --version "$TARGET_VERSION" \
             --allow-updates
@@ -207,7 +207,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npx --yes @shopify/cli@4.8.2 app versions list \
+          npx --yes @shopify/cli@5.0.1 app versions list \
             --config production \
             --json > /tmp/shopify-production-versions-after.json
           grep -F "$TARGET_VERSION" /tmp/shopify-production-versions-after.json >/dev/null
@@ -216,7 +216,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npx --yes @shopify/cli@4.8.2 app info \
+          npx --yes @shopify/cli@5.0.1 app info \
             --config production \
             --no-color > /tmp/shopify-production-info.txt 2>&1
           grep -F "VSN | Stock Down Sort" /tmp/shopify-production-info.txt >/dev/null

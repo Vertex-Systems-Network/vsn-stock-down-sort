@@ -142,7 +142,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npx --yes @shopify/cli@4.8.2 app versions list \
+          npx --yes @shopify/cli@5.0.1 app versions list \
             --config staging \
             --json > /tmp/shopify-staging-versions.json
 
@@ -172,7 +172,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npx --yes @shopify/cli@4.8.2 app release \
+          npx --yes @shopify/cli@5.0.1 app release \
             --config staging \
             --version "$TARGET_VERSION" \
             --allow-updates
@@ -181,7 +181,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npx --yes @shopify/cli@4.8.2 app versions list \
+          npx --yes @shopify/cli@5.0.1 app versions list \
             --config staging \
             --json > /tmp/shopify-staging-versions-after.json
           grep -F "$TARGET_VERSION" /tmp/shopify-staging-versions-after.json >/dev/null
