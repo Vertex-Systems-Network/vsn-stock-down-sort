@@ -52,7 +52,7 @@
       "billing_contract": "four_plans_10_day_trials",
       "shopify_acceptance": "pending_staging_runtime_acceptance"
     },
-    "note": "Network compliance source 3e380ca deployed to Cloudflare Staging with isolated Neon DB, health and queue checks passed. Shopify Staging version creation, release and signed runtime acceptance are pending.",
+    "note": "Network compliance source 3e380ca deployed to Cloudflare Staging and an unreleased Shopify Staging candidate created with CLI 5.0.1. Neon migrations, health and queue checks passed. Shopify Staging release and signed merchant acceptance remain pending.",
     "previous_acceptance": {
       "status": "accepted",
       "required_checks": [
@@ -1147,6 +1147,18 @@
         "note": "Signed Shopify Staging runtime acceptance passed for 7222451.",
         "run_id": 43531529250
       }
+    },
+    "shopify_candidate_record": {
+      "workflow": "Shopify Staging Version",
+      "run_number": 32,
+      "run_id": 47088463932,
+      "branch": "development",
+      "control_head_sha": "c22d069d8721a73731405589ce57d1dcca0cf60f",
+      "source_ref": "3e380ca6f0bc1de388cf01e52ab2695ab5a542ab",
+      "version": "stock-down-sort-staging-3e380ca6f0bc-32",
+      "status": "unreleased",
+      "shopify_cli": "5.0.1",
+      "local_and_live_configs_untouched": true
     }
   },
   "live": {
