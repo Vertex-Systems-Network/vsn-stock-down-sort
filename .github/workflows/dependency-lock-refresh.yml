@@ -21,6 +21,16 @@ jobs:
       - name: Regenerate lockfile using npm
         run: |
           cp package-lock.json /tmp/original-lock.json
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const lock = JSON.parse(fs.readFileSync('package-lock.json','utf8'));
+          for (const key of Object.keys(lock.packages)) {
+            if (/(?:^|\/)node_modules\/(?:@react-router\/[^/]+|react-router|effect)$/.test(key)) {
+              delete lock.packages[key];
+            }
+          }
+          fs.writeFileSync('package-lock.json', JSON.stringify(lock,null,2)+'\n');
+          NODE
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Print exact lockfile delta
         run: |
