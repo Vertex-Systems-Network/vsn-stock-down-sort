@@ -12,6 +12,10 @@ name = "VSN | Stock Down Sort"
 [access_scopes]
 scopes = "read_products,write_products,read_inventory,read_locations,read_publications,write_publications"
 
+[network_access]
+# The variant visibility embed uses Shopify-served assets and Liquid data only.
+allowed_sources = []
+
 [webhooks]
 api_version = "2026-07"
 

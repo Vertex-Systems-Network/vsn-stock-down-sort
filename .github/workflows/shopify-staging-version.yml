@@ -142,7 +142,7 @@ jobs:
             echo "- Released: **no**"
           } >> "$GITHUB_STEP_SUMMARY"
 
-          npx --yes @shopify/cli@4.8.2 app deploy \
+          npx --yes @shopify/cli@5.0.1 app deploy \
             --config staging \
             --no-release \
             --version "$VERSION" \

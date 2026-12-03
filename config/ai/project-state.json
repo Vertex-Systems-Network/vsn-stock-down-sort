@@ -30,8 +30,8 @@
   "critical_defects": [],
   "qa_readiness": "Exact source 0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8 passed Cloud Dev, Staging Worker deployment, Shopify Staging version/release, signed runtime acceptance, and the controlled deletion-during-sort race. Live is on a separate earlier release.",
   "security_readiness": "main_ruleset_validate_required; Local SQLite requires no hosted DB/Neon credentials; Staging/Production Neon credential isolation remains enforced",
-  "last_reconciled_repository_ref": "a50b6c759290b8e87dfd917a9f765e14065b3cec",
-  "last_reconciled_at": "2026-10-12",
+  "last_reconciled_repository_ref": "574342c447f808d7addbe5595a03c24e5ad034a0",
+  "last_reconciled_at": "2026-12-03T10:47:27Z",
   "notes": "Canonical billing topology: Local/Dev app = manual_legacy test billing; Staging app = manual_legacy test billing; Live/Production app = Shopify App Pricing. Only the Live app owns the App Store listing/public pricing catalog and Partner API subscription reads. The previous Staging Partner API/App Pricing audits are historical and superseded by PR #165. Live Partner organization ID is 4859256 and Live App GID is gid://shopify/App/405802811393.",
   "ci_evidence": {
     "workflow_run": 594,
@@ -86,11 +86,16 @@
     },
     "latest_development_validation": {
       "workflow": "App Validation",
-      "run_id": 39076105071,
+      "run_id": 47085877129,
+      "run_number": 1106,
       "status": "completed",
       "conclusion": "success",
-      "validated_head_sha": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
-      "cloud_dev_runtime": "passed"
+      "validated_head_sha": "3e380ca6f0bc1de388cf01e52ab2695ab5a542ab",
+      "cloud_dev_runtime": "passed",
+      "evidence_artifact": "cloud-dev-evidence-3e380ca6f0bc1de388cf01e52ab2695ab5a542ab",
+      "network_access_contract": "passed",
+      "production_dependency_audit": "passed",
+      "work_unit": "Shopify storefront network access compliance (issue #351, PR #352)"
     },
     "issue_197_race_regression": {
       "workflow": "App Validation",
@@ -105,13 +110,15 @@
     },
     "latest_staging_acceptance": {
       "workflow": "Staging Runtime Acceptance",
-      "run_number": 22,
-      "run_id": 38283610600,
-      "run_attempt": 2,
-      "conclusion": "success",
-      "control_head_sha": "978f9ddf2718347a6762645b59882f6e271b86ad",
-      "validated_source_sha": "1f5e0723b1a844999db8f43ee4f368cad3574412",
+      "run_number": 38,
+      "run_id": 47089483118,
+      "run_attempt": 1,
+      "branch": "development",
+      "control_head_sha": "574342c447f808d7addbe5595a03c24e5ad034a0",
+      "source_ref": "3e380ca6f0bc1de388cf01e52ab2695ab5a542ab",
       "shop": "staging-oath3rth.myshopify.com",
+      "conclusion": "success",
+      "validated_source_sha": "3e380ca6f0bc1de388cf01e52ab2695ab5a542ab",
       "runtime_health": "passed",
       "queue_readiness": "passed",
       "billing_catalog": "passed",
@@ -121,7 +128,7 @@
       "stored_session_count": 2,
       "active_subscription_count": 1,
       "verified_plan": "unlimited",
-      "merchant_sort_now_race_retest": "pending"
+      "work_unit": "Shopify network access compliance (#351)"
     }
   },
   "batch_06_09": {

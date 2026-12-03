@@ -146,6 +146,9 @@ jobs:
       - name: Environment promotion contract
         run: node --test tests/environment-promotion-contract.test.mjs
 
+      - name: Storefront network access contract
+        run: node --test tests/storefront-network-access-contract.test.mjs
+
       - name: Shopify scope reauthorization contract
         run: node --test tests/shopify-scope-reauthorization-contract.test.mjs
 
