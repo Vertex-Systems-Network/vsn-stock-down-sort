@@ -1325,7 +1325,8 @@
       "accepted_on_branch": "development",
       "note": "Signed Shopify staging runtime acceptance passed for exact source f6b91d. Health, queue, four-plan contract, stored Shopify sessions, Admin GraphQL, and the active Unlimited subscription were verified.",
       "run_id": 49157954303
-    }
+    },
+    "accepted_on_branch": "development"
   },
   "live": {
     "status": "accepted",
