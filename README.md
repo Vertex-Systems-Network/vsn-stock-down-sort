@@ -137,6 +137,27 @@ npm run local:prepare
 npm run dev
 ```
 
+
+If your shell has a Shopify service-account token set, clear the token variables
+for the current shell and authenticate with a developer account that can access
+the Dev app before running Local development.
+
+PowerShell:
+
+```powershell
+Remove-Item Env:SHOPIFY_SERVICE_ACCOUNT_TOKEN, Env:SHOPIFY_APP_AUTOMATION_TOKEN, Env:SHOPIFY_CLI_PARTNERS_TOKEN -ErrorAction SilentlyContinue
+npx --yes @shopify/cli@5.2.0 auth login
+npm run dev
+```
+
+Bash:
+
+```bash
+unset SHOPIFY_SERVICE_ACCOUNT_TOKEN SHOPIFY_APP_AUTOMATION_TOKEN SHOPIFY_CLI_PARTNERS_TOKEN
+npx --yes @shopify/cli@5.2.0 auth login
+npm run dev
+```
+
 `npm run local:prepare` validates the Local Shopify identity and SQLite
 contract, validates/generates Prisma from `prisma/schema.prisma`, applies the
 Local SQLite migrations, and creates `prisma/dev.sqlite` when needed.
