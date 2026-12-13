@@ -30,6 +30,7 @@ jobs:
       TARGET_VERSION: ${{ github.event.inputs.version }}
       SHOPIFY_APP_AUTOMATION_TOKEN: ${{ secrets.SHOPIFY_APP_AUTOMATION_TOKEN }}
       SHOPIFY_API_KEY: ${{ secrets.SHOPIFY_API_KEY }}
+      SHOPIFY_CLI_APP_CLIENT_SECRET: ${{ secrets.SHOPIFY_API_SECRET }}
       SHOPIFY_APP_URL: https://vsn-stock-down-sort-production.vertexsystemsnetwork.workers.dev
 
     steps:
@@ -189,7 +190,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npx --yes @shopify/cli@5.0.1 app versions list \
+          npx --yes @shopify/cli@5.2.0 app versions list \
             --config production \
             --json > /tmp/shopify-production-versions.json
           grep -F "$TARGET_VERSION" /tmp/shopify-production-versions.json >/dev/null
@@ -198,7 +199,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npx --yes @shopify/cli@5.0.1 app release \
+          npx --yes @shopify/cli@5.2.0 app release \
             --config production \
             --version "$TARGET_VERSION" \
             --allow-updates
@@ -207,7 +208,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npx --yes @shopify/cli@5.0.1 app versions list \
+          npx --yes @shopify/cli@5.2.0 app versions list \
             --config production \
             --json > /tmp/shopify-production-versions-after.json
           grep -F "$TARGET_VERSION" /tmp/shopify-production-versions-after.json >/dev/null
@@ -216,7 +217,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npx --yes @shopify/cli@5.0.1 app info \
+          npx --yes @shopify/cli@5.2.0 app info \
             --config production \
             --no-color > /tmp/shopify-production-info.txt 2>&1
           grep -F "VSN | Stock Down Sort" /tmp/shopify-production-info.txt >/dev/null
