@@ -1307,6 +1307,24 @@
           "run_id": 47089483118
         }
       }
+    },
+    "accepted_source_ref": "f6b91d306a8a58afed0ed0432b0630c2193d8894",
+    "evidence_record": {
+      "source_ref": "f6b91d306a8a58afed0ed0432b0630c2193d8894",
+      "branch": "development",
+      "workflow_run_id": 49157954303,
+      "workflow_run_attempt": 1,
+      "offline_shopify_session": "passed",
+      "admin_graphql": "passed",
+      "subscription_read": "passed",
+      "stored_session_count": 2,
+      "active_subscription_count": 1,
+      "verified_plan": "unlimited",
+      "shop": "staging-oath3rth.myshopify.com",
+      "workflow": "Staging Runtime Acceptance",
+      "accepted_on_branch": "development",
+      "note": "Signed Shopify staging runtime acceptance passed for exact source f6b91d. Health, queue, four-plan contract, stored Shopify sessions, Admin GraphQL, and the active Unlimited subscription were verified.",
+      "run_id": 49157954303
     }
   },
   "live": {
