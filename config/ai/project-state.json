@@ -5,7 +5,7 @@
   "current_module": "sorting-controls",
   "current_work_unit": "ISSUE-197-WU-06",
   "active_issue": null,
-  "last_verified_completion": "Shopify CLI 5.2 workflow update passed Cloud Dev on exact development head aacdf29a7848bfc64dde3f17b21db3ee10d253ba and signed Staging acceptance on runtime source f6b91d306a8a58afed0ed0432b0630c2193d8894 (Staging Runtime Acceptance #40). Production workflow fix is on main; no production app runtime release was performed.",
+  "last_verified_completion": "Issue #197 controlled merchant deletion race passed on Staging for exact source f6b91d306a8a58afed0ed0432b0630c2193d8894 in Staging Deletion Race Acceptance #3 / run 49167169008. The actionable missing-settings error appeared, the deleted setting was not recreated, sort activity delta was zero, and the fixture was restored.",
   "next_valid_work_unit": "Repository development is complete for the current scope; proceed to the separately authorized final acceptance cycle only after reviewing remaining dependency and Actions warnings.",
   "progress": {
     "total_work_units": 49,
@@ -18,7 +18,6 @@
     "needs_removal": 0
   },
   "outstanding_updates": [
-    "Merchant-facing Sort now and uninstall-race retest on accepted Staging build",
     "Live pricing, Partner API, App Store review and final production smoke evidence",
     "Resolve seven npm install-time deprecation notices when compatible upstream releases are available (six ESLint chain; one GraphQL codegen chain). Production dependency audit on exact current development head reports zero vulnerabilities."
   ],
@@ -28,10 +27,10 @@
     "No persistent ANPOS orchestrator runtime is configured; continuous background Supervisor/Worker leases must not be claimed."
   ],
   "critical_defects": [],
-  "qa_readiness": "Current development head aacdf29a7848bfc64dde3f17b21db3ee10d253ba passed App Validation #1135 including Cloud Dev SQLite Runtime. Runtime source f6b91d306a8a58afed0ed0432b0630c2193d8894 passed Cloud Dev, Staging Worker deployment, Shopify version/release and signed Staging Runtime Acceptance #40. Live release remains separately gated.",
+  "qa_readiness": "Current development head 4066b8a50d617adb320a6602431ab0835736274b passed App Validation #1137 including Cloud Dev SQLite Runtime and production dependency audit (zero vulnerabilities). Staging runtime source f6b91d306a8a58afed0ed0432b0630c2193d8894 passed Worker deployment, Shopify version/release, signed runtime acceptance #40, and controlled merchant deletion race #3; fixture restored and activity delta was zero. Live release remains separately gated.",
   "security_readiness": "main_ruleset_validate_required; Local SQLite requires no hosted DB/Neon credentials; Staging/Production Neon credential isolation remains enforced",
-  "last_reconciled_repository_ref": "aacdf29a7848bfc64dde3f17b21db3ee10d253ba",
-  "last_reconciled_at": "2026-12-13T20:17:17Z",
+  "last_reconciled_repository_ref": "4066b8a50d617adb320a6602431ab0835736274b",
+  "last_reconciled_at": "2026-12-13T21:24:39Z",
   "notes": "Canonical billing topology: Local/Dev app = manual_legacy test billing; Staging app = manual_legacy test billing; Live/Production app = Shopify App Pricing. Only the Live app owns the App Store listing/public pricing catalog and Partner API subscription reads. The previous Staging Partner API/App Pricing audits are historical and superseded by PR #165. Live Partner organization ID is 4859256 and Live App GID is gid://shopify/App/405802811393.",
   "ci_evidence": {
     "workflow_run": 594,
@@ -86,13 +85,13 @@
     },
     "latest_development_validation": {
       "workflow": "App Validation",
-      "run_id": 49158597121,
-      "run_number": 1135,
+      "run_id": 49165785405,
+      "run_number": 1137,
       "status": "completed",
       "conclusion": "success",
-      "validated_head_sha": "aacdf29a7848bfc64dde3f17b21db3ee10d253ba",
+      "validated_head_sha": "4066b8a50d617adb320a6602431ab0835736274b",
       "cloud_dev_runtime": "passed",
-      "evidence_artifact": "cloud-dev-evidence-aacdf29a7848bfc64dde3f17b21db3ee10d253ba",
+      "evidence_artifact": "cloud-dev-evidence-4066b8a50d617adb320a6602431ab0835736274b",
       "production_dependency_audit": "passed",
       "production_dependency_vulnerabilities": {
         "info": 0,
@@ -142,6 +141,21 @@
       "admin_graphql_read": "passed",
       "subscription_read": "passed",
       "verified_plan": "unlimited"
+    },
+    "latest_staging_deletion_race": {
+      "workflow": "Staging Deletion Race Acceptance",
+      "run_number": 3,
+      "run_id": 49167169008,
+      "control_head_sha": "4066b8a50d617adb320a6602431ab0835736274b",
+      "source_ref": "f6b91d306a8a58afed0ed0432b0630c2193d8894",
+      "shop": "staging-oath3rth.myshopify.com",
+      "status": "passed",
+      "expected_missing_settings_error": "passed",
+      "deleted_setting_not_recreated": "passed",
+      "sort_activity_delta": 0,
+      "fixture_restore": "passed",
+      "collection_id": "gid://shopify/Collection/645188911476",
+      "live_touched": false
     }
   },
   "batch_06_09": {
@@ -165,7 +179,7 @@
     "truth_rule": "No environment or billing plan is marked accepted without live evidence."
   },
   "active_issue_status": "none",
-  "active_issue_note": "Issue #197 acceptance completed on exact Staging source 0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8. Controlled race run 39079137505 verified the actionable error, no settings-row recreation, zero sort activity, and fixture restoration. Live remains on earlier source 2cf6adef43ebe3b1292fa0af1c3d5b692c73efff.",
+  "active_issue_note": "Issue #197 controlled Staging deletion race completed on runtime source f6b91d306a8a58afed0ed0432b0630c2193d8894. Run 49167169008 verified the actionable error, no setting recreation, zero sort activity delta, and fixture restoration; Live remains untouched.",
   "runtime_track": {
     "issue": 197,
     "issue_status": "completed",
@@ -177,13 +191,13 @@
       "status": "accepted_previous_source"
     },
     "staging": {
-      "deployed_source_ref": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
-      "accepted_source_ref": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
+      "deployed_source_ref": "f6b91d306a8a58afed0ed0432b0630c2193d8894",
+      "accepted_source_ref": "f6b91d306a8a58afed0ed0432b0630c2193d8894",
       "status": "accepted",
-      "deployment_run_id": 39077028208,
-      "shopify_release_run_id": 39078241897,
-      "shopify_version_run_id": 39077857567,
-      "runtime_acceptance_run_id": 39078354326,
+      "deployment_run_id": 49156549437,
+      "shopify_release_run_id": 49157156624,
+      "shopify_version_run_id": 49157039249,
+      "runtime_acceptance_run_id": 49157954303,
       "runtime_checks": "passed",
       "signed_shopify_session": "passed",
       "admin_graphql_read": "passed",
@@ -192,12 +206,37 @@
       "active_subscription_count": 1,
       "verified_plan": "unlimited",
       "merchant_sort_now_race_retest": "passed",
-      "controlled_race_run_id": 39079137505,
+      "controlled_race_run_id": 49167169008,
       "deleted_setting_not_recreated": "passed",
       "sort_activity_delta": 0,
       "fixture_restore": "passed",
       "previous_accepted_source_ref": "1f5e0723b1a844999db8f43ee4f368cad3574412",
-      "runtime_acceptance_run_attempt": 1
+      "runtime_acceptance_run_attempt": 1,
+      "previous_acceptance_snapshot": {
+        "deployed_source_ref": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
+        "accepted_source_ref": "0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8",
+        "status": "accepted",
+        "deployment_run_id": 39077028208,
+        "shopify_release_run_id": 39078241897,
+        "shopify_version_run_id": 39077857567,
+        "runtime_acceptance_run_id": 39078354326,
+        "runtime_checks": "passed",
+        "signed_shopify_session": "passed",
+        "admin_graphql_read": "passed",
+        "subscription_read": "passed",
+        "stored_session_count": 2,
+        "active_subscription_count": 1,
+        "verified_plan": "unlimited",
+        "merchant_sort_now_race_retest": "passed",
+        "controlled_race_run_id": 39079137505,
+        "deleted_setting_not_recreated": "passed",
+        "sort_activity_delta": 0,
+        "fixture_restore": "passed",
+        "previous_accepted_source_ref": "1f5e0723b1a844999db8f43ee4f368cad3574412",
+        "runtime_acceptance_run_attempt": 1
+      },
+      "race_shop": "staging-oath3rth.myshopify.com",
+      "race_collection_id": "gid://shopify/Collection/645188911476"
     },
     "live": {
       "accepted_source_ref": "2cf6adef43ebe3b1292fa0af1c3d5b692c73efff",
@@ -207,7 +246,7 @@
       "previous_accepted_source_ref": "14227a5f2603205aee3789b71494ee9380abb264"
     },
     "next_gate": "Issue #197 is complete. Live promotion and Shopify review submission remain separately authorized actions.",
-    "development_head_resolution": "Cloud Dev accepted 0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8 in run 39076105071; Staging deploy/version/release/runtime acceptance passed, followed by controlled deletion-race run 39079137505 with no row recreation and zero activity delta.",
+    "development_head_resolution": "App Validation #1137 / run 49165785405 passed Cloud Dev on exact development head 4066b8a50d617adb320a6602431ab0835736274b; Staging runtime source f6b91d306a8a58afed0ed0432b0630c2193d8894 passed signed acceptance #40 and controlled deletion race #3 / run 49167169008 with no setting recreation, zero activity delta, and fixture restoration.",
     "latest_local_attempt": {
       "source_ref": "e432b567e1da0b6199f0db143bb229e2890e2822",
       "status": "blocked",
@@ -268,7 +307,7 @@
         }
       }
     },
-    "current_head_runtime_acceptance": "cloud_dev_and_staging_signed_acceptance_passed_sort_now_retest_pending"
+    "current_head_runtime_acceptance": "cloud_dev_and_staging_signed_acceptance_and_controlled_deletion_race_passed"
   },
   "finalization_track": {
     "promotion_lock": true,
