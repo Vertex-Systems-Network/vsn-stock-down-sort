@@ -5,7 +5,7 @@
   "current_module": "sorting-controls",
   "current_work_unit": "ISSUE-197-WU-06",
   "active_issue": null,
-  "last_verified_completion": "Issue #197 controlled merchant deletion race passed on Staging for exact source 0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8 in Staging Deletion Race Acceptance #2 / run 39079137505 after Worker deploy, Shopify version/release, and signed runtime acceptance. Deleted settings were not recreated, activity delta was zero, and the fixture was restored. Live remained untouched.",
+  "last_verified_completion": "Shopify CLI 5.2 workflow update passed Cloud Dev on exact development head aacdf29a7848bfc64dde3f17b21db3ee10d253ba and signed Staging acceptance on runtime source f6b91d306a8a58afed0ed0432b0630c2193d8894 (Staging Runtime Acceptance #40). Production workflow fix is on main; no production app runtime release was performed.",
   "next_valid_work_unit": "Repository development is complete for the current scope; proceed to the separately authorized final acceptance cycle only after reviewing remaining dependency and Actions warnings.",
   "progress": {
     "total_work_units": 49,
@@ -19,8 +19,8 @@
   },
   "outstanding_updates": [
     "Merchant-facing Sort now and uninstall-race retest on accepted Staging build",
-    "Review dependency/Actions warnings",
-    "Live pricing, Partner API, App Store review and final production smoke evidence"
+    "Live pricing, Partner API, App Store review and final production smoke evidence",
+    "Resolve seven npm install-time deprecation notices when compatible upstream releases are available (six ESLint chain; one GraphQL codegen chain). Production dependency audit on exact current development head reports zero vulnerabilities."
   ],
   "outstanding_removals": [],
   "unresolved_decisions": [
@@ -28,10 +28,10 @@
     "No persistent ANPOS orchestrator runtime is configured; continuous background Supervisor/Worker leases must not be claimed."
   ],
   "critical_defects": [],
-  "qa_readiness": "Exact source 0171b168fe9cbafe1823c7e2cc8dc76a2b0d92c8 passed Cloud Dev, Staging Worker deployment, Shopify Staging version/release, signed runtime acceptance, and the controlled deletion-during-sort race. Live is on a separate earlier release.",
+  "qa_readiness": "Current development head aacdf29a7848bfc64dde3f17b21db3ee10d253ba passed App Validation #1135 including Cloud Dev SQLite Runtime. Runtime source f6b91d306a8a58afed0ed0432b0630c2193d8894 passed Cloud Dev, Staging Worker deployment, Shopify version/release and signed Staging Runtime Acceptance #40. Live release remains separately gated.",
   "security_readiness": "main_ruleset_validate_required; Local SQLite requires no hosted DB/Neon credentials; Staging/Production Neon credential isolation remains enforced",
-  "last_reconciled_repository_ref": "574342c447f808d7addbe5595a03c24e5ad034a0",
-  "last_reconciled_at": "2026-12-03T10:47:27Z",
+  "last_reconciled_repository_ref": "aacdf29a7848bfc64dde3f17b21db3ee10d253ba",
+  "last_reconciled_at": "2026-12-13T20:17:17Z",
   "notes": "Canonical billing topology: Local/Dev app = manual_legacy test billing; Staging app = manual_legacy test billing; Live/Production app = Shopify App Pricing. Only the Live app owns the App Store listing/public pricing catalog and Partner API subscription reads. The previous Staging Partner API/App Pricing audits are historical and superseded by PR #165. Live Partner organization ID is 4859256 and Live App GID is gid://shopify/App/405802811393.",
   "ci_evidence": {
     "workflow_run": 594,
@@ -86,16 +86,33 @@
     },
     "latest_development_validation": {
       "workflow": "App Validation",
-      "run_id": 47085877129,
-      "run_number": 1106,
+      "run_id": 49158597121,
+      "run_number": 1135,
       "status": "completed",
       "conclusion": "success",
-      "validated_head_sha": "3e380ca6f0bc1de388cf01e52ab2695ab5a542ab",
+      "validated_head_sha": "aacdf29a7848bfc64dde3f17b21db3ee10d253ba",
       "cloud_dev_runtime": "passed",
-      "evidence_artifact": "cloud-dev-evidence-3e380ca6f0bc1de388cf01e52ab2695ab5a542ab",
-      "network_access_contract": "passed",
+      "evidence_artifact": "cloud-dev-evidence-aacdf29a7848bfc64dde3f17b21db3ee10d253ba",
       "production_dependency_audit": "passed",
-      "work_unit": "Shopify storefront network access compliance (issue #351, PR #352)"
+      "production_dependency_vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "npm_install_deprecation_notices": [
+        "inflight@1.0.6",
+        "@humanwhocodes/config-array@0.13.0",
+        "rimraf@3.0.2",
+        "glob@7.2.3",
+        "@humanwhocodes/object-schema@2.0.3",
+        "node-domexception@1.0.0",
+        "eslint@8.57.1"
+      ],
+      "dependency_warning_review": "No compatibility-safe update is currently available for the ESLint chain: eslint-plugin-react@7.37.5 declares ESLint support only through v9, while ESLint v10 removes legacy .eslintrc config. The node-domexception notice remains in sync-fetch@0.7.1 -> node-fetch@3.3.2 -> fetch-blob@3.x; current @graphql-tools/url-loader versions still pin sync-fetch@0.7.1. No unsupported overrides applied.",
+      "work_unit": "Shopify CLI 5.2 service-account workflow update and exact-source Cloud Dev/Staging acceptance"
     },
     "issue_197_race_regression": {
       "workflow": "App Validation",
@@ -110,25 +127,21 @@
     },
     "latest_staging_acceptance": {
       "workflow": "Staging Runtime Acceptance",
-      "run_number": 38,
-      "run_id": 47089483118,
+      "run_number": 40,
+      "run_id": 49157954303,
       "run_attempt": 1,
       "branch": "development",
-      "control_head_sha": "574342c447f808d7addbe5595a03c24e5ad034a0",
-      "source_ref": "3e380ca6f0bc1de388cf01e52ab2695ab5a542ab",
+      "control_head_sha": "25db1ee8400dc334e377795a9d08f8c6b2e7ad67",
+      "source_ref": "f6b91d306a8a58afed0ed0432b0630c2193d8894",
       "shop": "staging-oath3rth.myshopify.com",
       "conclusion": "success",
-      "validated_source_sha": "3e380ca6f0bc1de388cf01e52ab2695ab5a542ab",
       "runtime_health": "passed",
       "queue_readiness": "passed",
       "billing_catalog": "passed",
       "signed_shopify_session": "passed",
       "admin_graphql_read": "passed",
       "subscription_read": "passed",
-      "stored_session_count": 2,
-      "active_subscription_count": 1,
-      "verified_plan": "unlimited",
-      "work_unit": "Shopify network access compliance (#351)"
+      "verified_plan": "unlimited"
     }
   },
   "batch_06_09": {
@@ -343,5 +356,6 @@
     "live_app_pricing_audit": ".github/workflows/shopify-live-app-pricing-audit.yml",
     "legacy_live_billing_api_compatibility": "preserved_until_migration",
     "final_smoke_workflow": ".github/workflows/final-production-merchant-smoke.yml"
-  }
+  },
+  "dependency_warning_review": "No compatibility-safe update is currently available for the ESLint chain: eslint-plugin-react@7.37.5 declares ESLint support only through v9, while ESLint v10 removes legacy .eslintrc config. The node-domexception notice remains in sync-fetch@0.7.1 -> node-fetch@3.3.2 -> fetch-blob@3.x; current @graphql-tools/url-loader versions still pin sync-fetch@0.7.1. No unsupported overrides applied."
 }
