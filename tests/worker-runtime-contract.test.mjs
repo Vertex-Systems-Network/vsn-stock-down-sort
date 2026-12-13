@@ -250,8 +250,8 @@ test("local Shopify flow stays npm run dev with the explicit Local config", () =
   const localDefault = read("shopify.app.toml");
   const localNamed = read("shopify.app.local.toml");
 
-  assert.equal(pkg.scripts.dev, "npx --yes @shopify/cli@5.0.1 app dev --config local");
-  assert.equal(pkg.scripts["dev:reset"], "npx --yes @shopify/cli@5.0.1 app dev --reset");
+  assert.equal(pkg.scripts.dev, "npx --yes @shopify/cli@5.2.0 app dev --config local");
+  assert.equal(pkg.scripts["dev:reset"], "npx --yes @shopify/cli@5.2.0 app dev --reset");
   assert.match(localNamed, /name = "VSN \\| Stock Down Sort Dev"/);
   assert.match(localNamed, /automatically_update_urls_on_dev = true/);
   assert.equal(
